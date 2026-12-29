@@ -151,19 +151,21 @@ export default function App() {
     }, 1500)
   }
 
-  const handleApplyQuestionReply = (question: string, reply: string): void => {
-    const qLower = question.toLowerCase()
-    const target = result.items.find(
-      (item) =>
-        item.lifecycle !== 'superseded' &&
-        (item.status === 'missing' || item.status === 'unclear') &&
-        (qLower.includes(item.decisionCategory.replace(/_/g, ' ')) ||
-          qLower.includes(item.label.toLowerCase())),
-    ) ?? result.items.find(
-      (item) =>
-        item.lifecycle !== 'superseded' &&
-        (item.status === 'missing' || item.status === 'unclear'),
-    )
+  const handleApplyQuestionReply = ({
+    question,
+    reply,
+    targetItemId,
+  }: {
+    question: string
+    reply: string
+    targetItemId?: string
+    conflictId?: string
+  }): void => {
+    const target = targetItemId
+      ? result.items.find(
+          (item) => item.id === targetItemId && item.lifecycle !== 'superseded',
+        )
+      : undefined
     if (target) {
       handleUpdateItem(target.id, {
         status: 'confirmed',
@@ -344,6 +346,7 @@ export default function App() {
                   confirmedChecklist={result.confirmedChecklist}
                   unresolvedChecklist={result.unresolvedChecklist}
                   clientQuestions={result.clientQuestions}
+                  clientQuestionEntries={result.clientQuestionEntries}
                   hasAnalyzedText={result.originalText.trim().length > 0}
                   projectTitle={activeProjectTitle}
                   projectTypeLabel={result.activeProjectType}

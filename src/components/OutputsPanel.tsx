@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { buildMailtoHref, formatMarkdownBrief } from '../lib/exportBrief'
-import type { BriefDocument } from '../types/review'
+import type { BriefDocument, ClientQuestionEntry } from '../types/review'
 
 interface OutputsPanelProps {
   brief: BriefDocument
@@ -9,6 +9,7 @@ interface OutputsPanelProps {
   confirmedChecklist: string[]
   unresolvedChecklist: string[]
   clientQuestions: string[]
+  clientQuestionEntries?: ClientQuestionEntry[]
   hasAnalyzedText?: boolean
   projectTitle?: string
   projectTypeLabel?: string
@@ -16,7 +17,12 @@ interface OutputsPanelProps {
   gateLabel?: string
   onEditBriefField: (field: keyof BriefDocument, value: string) => void
   onResetBriefField: (field: keyof BriefDocument) => void
-  onApplyQuestionReply?: (question: string, reply: string) => void
+  onApplyQuestionReply?: (payload: {
+    question: string
+    reply: string
+    targetItemId?: string
+    conflictId?: string
+  }) => void
 }
 
 type TabId = 'brief' | 'checklists' | 'questions'
@@ -83,6 +89,7 @@ export function OutputsPanel({
   confirmedChecklist,
   unresolvedChecklist,
   clientQuestions,
+  clientQuestionEntries,
   hasAnalyzedText = true,
   projectTitle = 'BriefReady Summary',
   projectTypeLabel = 'Project',
@@ -185,7 +192,7 @@ export function OutputsPanel({
             Plain-text deliverables generated locally from confirmed facts only.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => void handleCopy(briefText, 'brief')}
@@ -392,21 +399,34 @@ export function OutputsPanel({
             </p>
           ) : (
             <ol className="list-decimal space-y-3 pl-5 text-sm text-slate-800">
-              {clientQuestions.map((question, index) => {
-                const draft = questionDrafts[question] ?? ''
+              {(clientQuestionEntries && clientQuestionEntries.length > 0
+                ? clientQuestionEntries
+                : clientQuestions.map((q, idx) => ({
+                    id: `q-fallback-${idx}`,
+                    question: q,
+                    targetItemId: undefined,
+                    conflictId: undefined,
+                  }))
+              ).map((entry, index) => {
+                const draft = questionDrafts[entry.id] ?? ''
                 const trimmed = draft.trim()
                 return (
-                  <li key={`question-${index}-${question}`} className="break-words">
-                    <p>{question}</p>
+                  <li key={entry.id} className="break-words">
+                    <p>{entry.question}</p>
                     {onApplyQuestionReply && (
                       <form
                         onSubmit={(e) => {
                           e.preventDefault()
                           if (!trimmed) return
-                          onApplyQuestionReply(question, trimmed)
+                          onApplyQuestionReply({
+                            question: entry.question,
+                            reply: trimmed,
+                            targetItemId: entry.targetItemId,
+                            conflictId: entry.conflictId,
+                          })
                           setQuestionDrafts((prev) => {
                             const next = { ...prev }
-                            delete next[question]
+                            delete next[entry.id]
                             return next
                           })
                         }}
@@ -418,7 +438,7 @@ export function OutputsPanel({
                           onChange={(e) =>
                             setQuestionDrafts((prev) => ({
                               ...prev,
-                              [question]: e.target.value,
+                              [entry.id]: e.target.value,
                             }))
                           }
                           placeholder="Paste client's reply..."

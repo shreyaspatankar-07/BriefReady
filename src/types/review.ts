@@ -129,6 +129,14 @@ export interface BriefDocument {
   acceptanceCriteria: string
 }
 
+export interface ClientQuestionEntry {
+  id: string
+  question: string
+  targetItemId?: string
+  decisionCategory: ItemCategoryId
+  conflictId?: string
+}
+
 /** Complete, deterministic output of one readiness review. */
 export interface ReviewResult {
   readonly originalText: string
@@ -149,6 +157,7 @@ export interface ReviewResult {
   confirmedChecklist: string[]
   unresolvedChecklist: string[]
   clientQuestions: string[]
+  clientQuestionEntries?: ClientQuestionEntry[]
   warnings: string[]
   lastUpdatedIso: string
 }

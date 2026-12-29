@@ -81,6 +81,7 @@ export function analyzeRequest(
     confirmedChecklist: outputs.confirmedChecklist,
     unresolvedChecklist: outputs.unresolvedChecklist,
     clientQuestions: outputs.clientQuestions,
+    clientQuestionEntries: outputs.clientQuestionEntries,
     warnings: [...ingested.warnings],
     lastUpdatedIso: new Date().toISOString(),
   }
@@ -131,6 +132,7 @@ export function recalculateReview(
     confirmedChecklist: outputs.confirmedChecklist,
     unresolvedChecklist: outputs.unresolvedChecklist,
     clientQuestions: outputs.clientQuestions,
+    clientQuestionEntries: outputs.clientQuestionEntries,
     warnings: [...current.warnings],
     lastUpdatedIso: new Date().toISOString(),
   }

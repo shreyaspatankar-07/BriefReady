@@ -82,4 +82,45 @@ describe('exportBrief & score delta helpers', () => {
     expect(initial.readinessScore).not.toBeNull()
     expect(rescored.readinessScore!).toBeGreaterThan(initial.readinessScore!)
   })
+
+  it('binds clientQuestionEntries to exact targetItemId so applying a Timeline reply does not resolve Design Direction', () => {
+    const prompt =
+      'I need a simple e-commerce website with Stripe checkout, 5 pages, launching next month for $3,000. We will provide all product photos.'
+    const initial = analyzeRequest(prompt)
+
+    const timelineEntry = initial.clientQuestionEntries?.find(
+      (entry) => entry.decisionCategory === 'timeline',
+    )
+    expect(timelineEntry?.targetItemId).toBeDefined()
+
+    const designItemBefore = initial.items.find(
+      (item) => item.decisionCategory === 'design_direction',
+    )
+    expect(designItemBefore?.status).toBe('unclear')
+
+    const updatedItems = initial.items.map((item) =>
+      item.id === timelineEntry!.targetItemId
+        ? {
+            ...item,
+            status: 'confirmed' as const,
+            isCriticalBlocker: false,
+            provenance: 'user_confirmed' as const,
+            userEdited: true,
+            label: `${item.label} — Client reply: "Launching Jan 15, 2027"`,
+          }
+        : item,
+    )
+
+    const timelineAfter = updatedItems.find(
+      (item) => item.id === timelineEntry!.targetItemId,
+    )
+    const designAfter = updatedItems.find(
+      (item) => item.decisionCategory === 'design_direction',
+    )
+
+    expect(timelineAfter?.status).toBe('confirmed')
+    expect(timelineAfter?.label).toContain('Launching Jan 15, 2027')
+    expect(designAfter?.status).toBe('unclear')
+    expect(designAfter?.label).toBe(designItemBefore?.label)
+  })
 })

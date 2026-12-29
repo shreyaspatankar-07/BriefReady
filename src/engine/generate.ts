@@ -23,9 +23,9 @@
  * The inputs are only read, never mutated. No React, no DOM, no I/O, no
  * randomness, no clock access.
  */
-
 import type {
   BriefDocument,
+  ClientQuestionEntry,
   ConflictFlag,
   DecisionCategoryId,
   DecisionState,
@@ -244,6 +244,53 @@ function buildClientQuestions(
   return collectUnique(questions)
 }
 
+function buildClientQuestionEntries(
+  items: ReviewItem[],
+  conflicts: ConflictFlag[],
+  resolvedCategories: ReadonlySet<DecisionCategoryId>,
+): ClientQuestionEntry[] {
+  const entries: ClientQuestionEntry[] = []
+  const seen = new Set<string>()
+  const pushUnique = (entry: ClientQuestionEntry): void => {
+    if (seen.has(entry.question)) return
+    seen.add(entry.question)
+    entries.push(entry)
+  }
+
+  for (const conflict of conflicts) {
+    if (resolvedCategories.has(conflict.decisionCategory)) continue
+    pushUnique({
+      id: `q-conflict-${conflict.id}`,
+      question: conflict.resolutionQuestion,
+      decisionCategory: conflict.decisionCategory,
+      conflictId: conflict.id,
+    })
+  }
+
+  const handled = new Set<string>()
+  const passes: Array<(item: ReviewItem) => boolean> = [
+    (item) => item.isCriticalBlocker,
+    (item) => item.status === 'unclear',
+    (item) => item.status === 'missing',
+  ]
+
+  for (const predicate of passes) {
+    for (const item of items) {
+      if (!isReportable(item) || handled.has(item.id) || !predicate(item)) continue
+      handled.add(item.id)
+      if (isResolvedCategory(item.decisionCategory, resolvedCategories)) continue
+      pushUnique({
+        id: `q-item-${item.id}`,
+        question: questionFor(item),
+        targetItemId: item.id,
+        decisionCategory: item.decisionCategory,
+      })
+    }
+  }
+
+  return entries
+}
+
 /**
  * Builds the brief document, confirmed checklist, unresolved checklist and
  * prioritised client questions from the reviewed items, decisions and
@@ -261,6 +308,7 @@ export function buildOutputs(
   confirmedChecklist: string[]
   unresolvedChecklist: string[]
   clientQuestions: string[]
+  clientQuestionEntries: ClientQuestionEntry[]
 } {
   const resolvedCategories = new Set<DecisionCategoryId>()
   for (const decision of decisions) {
@@ -272,5 +320,6 @@ export function buildOutputs(
     confirmedChecklist: buildConfirmedChecklist(items),
     unresolvedChecklist: buildUnresolvedChecklist(items, conflicts),
     clientQuestions: buildClientQuestions(items, conflicts, resolvedCategories),
+    clientQuestionEntries: buildClientQuestionEntries(items, conflicts, resolvedCategories),
   }
 }

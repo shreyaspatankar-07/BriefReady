@@ -274,12 +274,18 @@ export function Sidebar({
                     >
                       <span
                         aria-hidden="true"
-                        className={`h-2 w-2 shrink-0 rounded-full ${
+                        className={`mt-1 h-2 w-2 shrink-0 self-start rounded-full ${
                           isActive ? 'bg-emerald-400' : 'bg-emerald-600'
                         }`}
                       />
-                      <span className="truncate">
-                        {snapshot.projectTitle} ({snapshot.readinessScore === null ? 'N/A' : `${snapshot.readinessScore}%`})
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate">
+                          {snapshot.projectTitle} ({snapshot.readinessScore === null ? 'N/A' : `${snapshot.readinessScore}%`})
+                        </span>
+                        <span className="block truncate text-[10px] font-normal text-slate-400">
+                          {snapshot.reviewerName} · {snapshot.readinessScore === null ? 'N/A' : `${snapshot.readinessScore}%`} · {snapshot.blockerCount}{' '}
+                          {snapshot.blockerCount === 1 ? 'blocker' : 'blockers'}
+                        </span>
                       </span>
                     </button>
                   </li>
