@@ -139,3 +139,31 @@ All 11 Browser E2E flows (`1. Console & Network` through `11. Accessibility & Re
 2. **Live Vercel Incognito Check:** Open `https://briefready-livid-iota.vercel.app` in Incognito; confirm zero login wall, zero external network calls, and latest commit `202285a` is deployed.
 3. **GitHub & PDF Check:** Confirm `https://github.com/shreyaspatankar-07/BriefReady` is public and the Round 2 PDF covers all 7 official deliverables.
 4. **Peer Evaluation (`H01–H06`):** Add/run held-out peer-authored cases when available.
+
+---
+
+## 8. Live Browser E2E Results (`https://briefready-comx.vercel.app/`)
+
+- **Tool Used:** Headless Playwright (`chromium-1260`) in isolated temp directory (`$env:TEMP\briefready-e2e`), falling back after Chrome DevTools `DevToolsActivePort` ENOENT.
+- **Runtime Timestamp:** `2026-12-29T13:57:03.672Z`
+- **Console Errors:** `0` | **Page Errors:** `0` | **External Network Requests:** `0`
+
+| Flow | Status | Observed Result |
+| --- | --- | --- |
+| 1. Landing, Console & Network | `PASS` | HTTP `200`, `45%`, `BLOCKED`, 0 console/page errors, 0 external requests. Note: `Editable Brief` `Project Objective` and `Exclusions` textareas read `"To be confirmed"`. |
+| 2. Highlight Mode & Quote Jump | `PARTIAL` | `01-example2-desktop.png` captured at `1440x900`. `querySelectorAll('mark')` returned `0` (highlights use non-`<mark>` elements). |
+| 3. Example 1 (`Vague`) | `PASS` | `10%`, `BLOCKER` badge visible. |
+| 4. Example 2 Blocker Resolution & Sign-Off | `PARTIAL` | `Mark Resolved` clicked (`5` buttons); `Human Sign-off` label did not match `/Human Sign-off/i` within 2s. |
+| 5. Example 3 (`Contradictions`) | `PASS` | `10%`, `"login system"`, `"chatbot"`, and `"payments"` all present; `02-example3-conflicts.png` captured. |
+| 6. User Note + Rubric Switch | `PARTIAL` | `"Recommended clarification"` appeared on E-Commerce switch; note input placeholder did not match `/Note\|clarification/i`. |
+| 7. Explain Score Modal & N/A Guardrails | `PASS` | Modal opened, `03-explain-score.png` captured, closed cleanly on `Escape`. |
+| 8. Outputs & Copy | `PASS` | `Copy Brief` opened the manual-copy fallback modal (headless Chromium without clipboard permission) and closed via `Close`. |
+| 9. XSS, Unicode, >10k & Empty State | `PASS` | `alertFired: false`, inert-text warning displayed, `Clear Session` resulted in `N/A`. |
+| 10. Opt-In `localStorage` Persistence (`P1-01`) | `PASS` | Initial: `[]` → Opt-in: `["briefready_draft_v1", "briefready_persist_opt_in_v1"]` → Clear Session: `["briefready_persist_opt_in_v1"]` (`briefready_draft_v1` stayed absent!) → Opt-out: `[]`. |
+| 11. Keyboard & Mobile `375x812` | `PASS` | `scrollWidth: 375 <= innerWidth: 375` (`noHorizontalOverflow: true`); `04-mobile-375.png` captured. |
+
+### Saved Screenshots (`docs/screenshots/`)
+- `docs/screenshots/01-example2-desktop.png`
+- `docs/screenshots/02-example3-conflicts.png`
+- `docs/screenshots/03-explain-score.png`
+- `docs/screenshots/04-mobile-375.png`

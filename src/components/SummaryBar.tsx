@@ -101,134 +101,153 @@ export function SummaryBar({
     readinessScore === null
       ? 'Not applicable'
       : `${readinessScore}% — ${bandLabel}`
-  const showReadinessLabel =
-    readinessLabel.length > 0 &&
-    readinessLabel !== bandLabel &&
-    readinessLabel !== 'N/A'
-  const progressTone = PROGRESS_TONE[readinessStatus]
+
+  const scoreColor =
+    readinessScore === null
+      ? 'text-slate-950'
+      : readinessScore < 40
+        ? 'text-[#dc2626]'
+        : readinessScore < 70
+          ? 'text-[#d97706]'
+          : 'text-[#059669]'
+
+  const scoreBorder =
+    readinessScore === null
+      ? 'border-l-[3px] border-l-slate-400'
+      : readinessScore < 40
+        ? 'border-l-[3px] border-l-[#dc2626]'
+        : readinessScore < 70
+          ? 'border-l-[3px] border-l-[#f59e0b]'
+          : 'border-l-[3px] border-l-[#10b981]'
 
   return (
-    <section
-      aria-label="Readiness summary"
-      className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5"
-    >
-      <div className="flex flex-col gap-5 lg:flex-row lg:flex-wrap lg:items-start lg:gap-x-10 lg:gap-y-4">
-        <div className="min-w-0 flex-1 basis-full lg:basis-72">
-          <p className="text-xs font-medium tracking-wide text-slate-500 uppercase">
-            Readiness score
+    <section aria-label="Readiness summary" className="space-y-2">
+      <div
+        aria-live="polite"
+        className="grid grid-cols-2 gap-3 lg:grid-cols-4"
+      >
+        <div className={`br-card ${scoreBorder} rounded-xl p-3.5`}>
+          <p className="text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
+            Readiness Score
           </p>
-          <div
-            aria-live="polite"
-            aria-atomic="true"
-            className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1"
-          >
-            <p className="text-3xl font-semibold tabular-nums text-slate-950">
+          <div className="mt-1 flex items-baseline gap-2">
+            <span className={`text-2xl font-bold tracking-tight ${scoreColor}`}>
               {scoreText}
-            </p>
-            <p className="text-sm font-medium text-slate-700">{bandLabel}</p>
+            </span>
+            <span className="truncate text-xs font-medium text-slate-600">
+              {bandLabel}
+            </span>
           </div>
-          {showReadinessLabel && (
-            <p className="mt-0.5 text-xs font-semibold text-red-700">
-              {readinessLabel}
-            </p>
-          )}
           <div
-            className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-200"
             role="progressbar"
-            aria-label="Readiness score progress"
+            aria-label="Readiness score"
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={readinessScore ?? undefined}
             aria-valuetext={valueText}
+            className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200"
           >
             <div
-              className={`h-full rounded-full transition-[width] duration-300 ${progressTone}`}
+              className={`h-full rounded-full transition-[width] duration-200 ${PROGRESS_TONE[readinessStatus]}`}
               style={{ width: `${fillPercent}%` }}
             />
           </div>
         </div>
 
-        <div className="min-w-0 lg:basis-44">
-          <p className="text-xs font-medium tracking-wide text-slate-500 uppercase">
-            Resolved categories
-          </p>
-          <p className="mt-1 text-2xl font-semibold tabular-nums text-slate-950">
-            {resolvedCategoryCount}{' '}
-            <span className="text-base font-medium text-slate-500">
-              / {applicableCategoryCount}
-            </span>
-          </p>
-          <p className="mt-0.5 text-xs text-slate-600">
-            scoring categories resolved &middot; {confirmedItemCount} confirmed{' '}
-            {confirmedItemCount === 1 ? 'item' : 'items'}
-          </p>
-        </div>
-
-        <div className="min-w-0 flex-1 basis-full lg:basis-56">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <p className="text-xs font-medium tracking-wide text-slate-500 uppercase">
-              Critical blockers
+        <div className="br-card rounded-xl border-l-[3px] border-l-[#5030e5] p-3.5">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
+              Resolved Categories
             </p>
-            {isBlocked && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-red-700 bg-red-600 px-2 py-0.5 text-[11px] font-bold tracking-wide text-white uppercase">
-                <BlockedIcon />
-                BLOCKED
-              </span>
-            )}
+            <span className="rounded-md bg-[#eef2ff] px-1.5 py-0.5 text-[10px] font-semibold text-[#5030e5]">
+              Rubric
+            </span>
           </div>
-          <p className="mt-1 text-2xl font-semibold tabular-nums text-slate-950">
-            {criticalBlockerCount}
+          <div className="mt-1 flex items-baseline gap-1.5">
+            <span className="text-2xl font-bold tracking-tight text-slate-950">
+              {resolvedCategoryCount} / {applicableCategoryCount}
+            </span>
+          </div>
+          <p className="mt-2 text-xs text-slate-600">
+            {confirmedItemCount}{' '}
+            {confirmedItemCount === 1 ? 'confirmed item' : 'confirmed items'}
           </p>
-          {criticalBlockerCount > 0 &&
-          criticalBlockerCategories.length > 0 ? (
-            <ul
-              aria-label="Critical blocker categories"
-              className="mt-1 flex flex-wrap gap-1.5"
-            >
-              {criticalBlockerCategories.map((category, index) => (
-                <li
-                  key={`${category}-${index}`}
-                  className="rounded-full border border-red-200 bg-red-50 px-2 py-0.5 text-xs font-medium text-red-800"
-                >
-                  {category}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="mt-0.5 text-xs text-slate-600">
-              No blocking decisions
-            </p>
-          )}
         </div>
 
-        <div className="flex min-w-0 flex-wrap items-center gap-2 lg:ml-auto">
-          <button
-            type="button"
-            onClick={onOpenExplainScore}
-            className="inline-flex items-center justify-center rounded-md border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 active:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
-          >
-            Explain Score
-          </button>
-          <label
-            className={`inline-flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm font-medium focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-blue-700 ${
-              humanSignedOff
-                ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
-                : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
-            }`}
-          >
-            <input
-              type="checkbox"
-              checked={humanSignedOff}
-              onChange={onToggleSignOff}
-              className="h-4 w-4 shrink-0 accent-emerald-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
-            />
-            <span className="inline-flex items-center gap-1.5">
-              {humanSignedOff ? <CheckIcon /> : <PendingIcon />}
-              {humanSignedOff
-                ? 'Signed off by human'
-                : 'Human sign-off pending'}
+        <div
+          className={`br-card rounded-xl border-l-[3px] border-l-[#dc2626] p-3.5 ${
+            criticalBlockerCount > 0 ? '!bg-[#fef2f2]' : ''
+          }`}
+        >
+          <p className="text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
+            Critical Blockers
+          </p>
+          <div className="mt-1 flex items-baseline gap-1.5">
+            <span
+              className={`text-2xl font-bold tracking-tight ${
+                criticalBlockerCount > 0 ? 'text-red-700' : 'text-slate-950'
+              }`}
+            >
+              {criticalBlockerCount}{' '}
+              {criticalBlockerCount === 1 ? 'Blocker' : 'Blockers'}
             </span>
-          </label>
+          </div>
+          <p className="mt-2 truncate text-xs text-slate-600">
+            {criticalBlockerCount > 0 && criticalBlockerCategories.length > 0
+              ? criticalBlockerCategories.join(', ')
+              : 'No blocking categories'}
+          </p>
+        </div>
+
+        <div
+          className={`br-card flex flex-col justify-between rounded-xl border-l-[3px] p-3.5 ${
+            isBlocked
+              ? 'border-l-[#dc2626] !bg-[#fef2f2]'
+              : 'border-l-[#10b981] !bg-[#ecfdf5]'
+          }`}
+        >
+          <div>
+            <p className="text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
+              Gate Status
+            </p>
+            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+              {isBlocked ? (
+                <span className="inline-flex items-center gap-1 rounded-full bg-red-600 px-2.5 py-0.5 text-xs font-bold tracking-wide text-white uppercase">
+                  <BlockedIcon />
+                  BLOCKED
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-800">
+                  {readinessLabel}
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div className="mt-2.5 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={onOpenExplainScore}
+              className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            >
+              Explain Score
+            </button>
+
+            <button
+              type="button"
+              role="switch"
+              aria-checked={humanSignedOff}
+              onClick={onToggleSignOff}
+              className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold transition ${
+                humanSignedOff
+                  ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
+                  : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+              }`}
+            >
+              {humanSignedOff ? <CheckIcon /> : <PendingIcon />}
+              Human Sign-off
+            </button>
+          </div>
         </div>
       </div>
     </section>
