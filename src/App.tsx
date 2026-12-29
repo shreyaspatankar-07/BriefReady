@@ -96,6 +96,7 @@ export default function App() {
     }
   }, [persistEnabled, signOffSnapshots])
 
+  const mainRef = useRef<HTMLElement | null>(null)
   const boardRef = useRef<HTMLDivElement | null>(null)
   const sourceRef = useRef<HTMLDivElement | null>(null)
   const outputsRef = useRef<HTMLDivElement | null>(null)
@@ -129,6 +130,9 @@ export default function App() {
       window.scrollTo({ top: 0, behavior: 'smooth' })
       document.documentElement.scrollTo({ top: 0, behavior: 'smooth' })
       document.body.scrollTo({ top: 0, behavior: 'smooth' })
+      if (mainRef.current && mainRef.current.scrollHeight > mainRef.current.clientHeight) {
+        mainRef.current.scrollTo({ top: 0, behavior: 'smooth' })
+      }
       return
     }
     if (section === 'rubric') {
@@ -268,7 +272,7 @@ export default function App() {
             activeTitle={activeProjectTitle}
           />
 
-          <main className="flex-1 space-y-5 p-4 sm:p-6">
+          <main ref={mainRef} className="flex-1 space-y-5 p-4 sm:p-6">
             {activeSampleLabel === 'Example 2' && (
               <p
                 role="status"
