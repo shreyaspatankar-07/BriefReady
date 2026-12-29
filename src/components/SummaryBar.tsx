@@ -15,16 +15,6 @@ interface SummaryBarProps {
   onOpenExplainScore: () => void
 }
 
-/** Progress-bar fill colour per readiness band (always paired with text). */
-const PROGRESS_TONE: Record<ReadinessStatus, string> = {
-  not_applicable: 'bg-slate-400',
-  blocked: 'bg-red-600',
-  insufficient: 'bg-rose-500',
-  clarification_needed: 'bg-amber-500',
-  nearly_ready: 'bg-sky-600',
-  high_completeness: 'bg-emerald-600',
-}
-
 function BlockedIcon() {
   return (
     <svg
@@ -120,6 +110,15 @@ export function SummaryBar({
           ? 'border-l-[3px] border-l-[#f59e0b]'
           : 'border-l-[3px] border-l-[#10b981]'
 
+  const progressFill =
+    readinessScore === null
+      ? 'bg-slate-400'
+      : readinessScore < 40
+        ? 'bg-[#dc2626]'
+        : readinessScore < 70
+          ? 'bg-[#f59e0b]'
+          : 'bg-[#10b981]'
+
   return (
     <section aria-label="Readiness summary" className="space-y-2">
       <div
@@ -130,11 +129,11 @@ export function SummaryBar({
           <p className="text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
             Readiness Score
           </p>
-          <div className="mt-1 flex items-baseline gap-2">
+          <div className="mt-1 flex flex-col sm:flex-row sm:items-baseline sm:gap-2">
             <span className={`text-2xl font-bold tracking-tight ${scoreColor}`}>
               {scoreText}
             </span>
-            <span className="truncate text-xs font-medium text-slate-600">
+            <span className="text-xs font-medium text-slate-600">
               {bandLabel}
             </span>
           </div>
@@ -148,7 +147,7 @@ export function SummaryBar({
             className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200"
           >
             <div
-              className={`h-full rounded-full transition-[width] duration-200 ${PROGRESS_TONE[readinessStatus]}`}
+              className={`h-full rounded-full transition-[width] duration-200 ${progressFill}`}
               style={{ width: `${fillPercent}%` }}
             />
           </div>

@@ -112,13 +112,13 @@ export default function App() {
           />
 
           <main className="flex-1 space-y-5 p-4 sm:p-6">
-            {activeSampleLabel !== null && (
+            {activeSampleLabel === 'Example 2' && (
               <p
                 role="status"
                 className="rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs text-indigo-900"
               >
-                Loaded {activeSampleLabel} so you can explore right away — paste
-                any client message to run your own review.
+                Loaded Example 2 so you can explore right away — paste any
+                client message to run your own review.
               </p>
             )}
 

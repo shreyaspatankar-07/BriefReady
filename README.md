@@ -4,8 +4,8 @@
 
 **Team ComX — HackTheFuture Round 2**
 
-- **Live Demo (zero sign-in required):** https://briefready-livid-iota.vercel.app
-- **GitHub Repository:** https://github.com/shreyaspatankar-07/BriefReady
+- **Live Demo (zero sign-in required):** https://briefready-comx.vercel.app/
+- **Public Repository:** https://github.com/shreyaspatankar-07/BriefReady
 
 ---
 
@@ -13,7 +13,7 @@
 
 Clients rarely send complete, unambiguous project briefs. Agencies and freelancers often discover missing deadlines, vague scope ("modern", "ASAP"), or contradictory requirements *after* kickoff.
 
-**BriefReady** is a 100% local, deterministic pre-kickoff readiness workspace. Paste any client message and BriefReady audits it in the browser—without a backend, external AI APIs, analytics, or login—to separate what is **confirmed** from what is **unclear**, **missing**, **excluded**, or **conflicting**, and computes a transparent **Readiness Score** before work begins.
+**BriefReady** is a 100% local, deterministic pre-kickoff Kanban review workspace. Paste any client message and BriefReady audits it in the browser—without a backend, external AI APIs, analytics, or login—to organize items into a **Missing / Unclear / Confirmed** 3-column Kanban board (with an isolated **Explicit Exclusions** box) and compute a transparent **Readiness Score** before work begins.
 
 ---
 
@@ -33,14 +33,14 @@ npm run build
 ## Completed Round 2 Features
 
 - **4-Phase Deterministic Local Pipeline (`src/engine/`):** Pure TypeScript ingestion, extraction, contradiction/lifecycle audit, weighted readiness scoring, and output generation.
-- **Four-Way Classification + Explicit Exclusions:** Separates items into `confirmed`, `unclear`, `missing`, and **Explicit Exclusions** (never folded into confirmed deliverables).
-- **UTF-16 Quote Highlighting:** Every extracted claim carries a validated UTF-16 `EvidenceQuote` (`originalText.slice(startIndex, endIndex) === quote`) with interactive `Edit` / `Highlight` source view and click-to-jump quote chips.
-- **Weighted 9-Category Readiness Score + Critical Blocker Override:** Scores 9 decision categories summing to 100, enforces critical blocker overrides (`BLOCKED`), and provides an **Explain Score** modal with **N/A** applicability guardrails (`project_objective` and `deliverable_type` cannot be marked N/A; optional categories require a written reason).
+- **3-Column Kanban Review Board + Isolated Explicit Exclusions:** Organizes items into **Missing**, **Unclear** (with lifted priority blocker cards), and **Confirmed**, plus a separate **Explicit Exclusions** box (never folded into confirmed deliverables).
+- **Default `<mark>` UTF-16 Quote Highlighting + Legend:** Renders all valid `EvidenceQuote` spans (`originalText.slice(startIndex, endIndex) === quote`) by default in `Highlight` mode with a color-swatch legend (`Confirmed`, `Unclear`, `Conflict`, `Exclusion`) and click-to-jump quote chips.
+- **Weighted 9-Category Readiness Score + Critical Blocker Override:** Scores 9 decision categories summing to 100, enforces critical blocker overrides (`BLOCKED`), and provides an **Explain Score** modal with **N/A** guardrails (`project_objective` and `deliverable_type` cannot be marked N/A; optional categories require a written reason).
 - **Conflict & Revision Detection:** Flags page-count mismatches, inclusion/exclusion contradictions, and deadline conflicts with dual validated quotes, plus requirement revision (`superseded`) detection.
-- **4 Project-Type Rubrics + General Fallback:** Supports `website`, `ecommerce`, `mobile_app`, `branding`, and `general` with manual project-type switching.
-- **Inline Editing, User Notes & Sign-Off Invalidation:** Edit extracted items, mark blockers resolved, or add `user_added` notes (with `evidence: []`—no fabricated quotes) with live score recalculation; material edits automatically reset **Human Sign-off** with a visible notice.
+- **4 Project-Type Rubrics + General Fallback:** Supports `website`, `ecommerce`, `mobile`, `branding`, and `general` with manual project-type switching.
+- **Inline Editing, User Notes & Sign-Off Invalidation:** Edit extracted items, mark blockers resolved, or add `user_added` notes (`evidence: []`—no fabricated quotes) with live score recalculation; material edits automatically reset **Human Sign-off** with a visible notice.
 - **Structured Outputs & Copy Fallback:** Generates an **Editable Brief**, **Confirmed Deliverables & Agreed Facts / Unresolved Decisions** checklists, and **Prioritised Client Questions** with one-click copy and a manual-copy fallback modal.
-- **One-Click Worked Examples:** Includes 3 preset examples (`Example 1: Vague`, `Example 2: Portfolio`, `Example 3: Contradictions`), loading Example 2 on startup for immediate exploration.
+- **3 One-Click Examples in Collapsible Sidebar:** Includes `Example 1: Vague`, `Example 2: Portfolio` (loaded on startup), and `Example 3: Contradictions` in a collapsible dark-slate sidebar (`w-64` / `w-16` on desktop, slide-over drawer on mobile).
 - **Opt-In Local Persistence & Clear Session:** `localStorage` draft saving (`briefready_draft_v1`, `briefready_persist_opt_in_v1`) is **OFF by default** with a plain-language unencrypted-storage warning; `Clear Session` wipes in-memory state and removes any saved draft.
 
 ---
@@ -49,27 +49,28 @@ npm run build
 
 - **Stack:** React 19, Vite 8, TypeScript (`"strict": true`), Tailwind CSS v4 (`@tailwindcss/vite`), Vitest, Oxlint, deployed as a static site on Vercel.
 - **Security & CSP (`vercel.json`):** Enforces `default-src 'self'`, `script-src 'self'`, `connect-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, and `Referrer-Policy: no-referrer`.
-- **Privacy Boundaries:** Zero backend, zero external AI APIs, zero analytics/telemetry, and zero accounts. Once loaded, all analysis runs locally in the browser (no offline reload claim is made without a service worker).
+- **Privacy Boundaries:** Zero backend, zero external AI APIs, zero analytics/telemetry, and zero accounts. All analysis runs locally in the browser after load (no offline reload claim is made without a service worker).
 - **Input Boundaries:** Deterministic rules target English-language briefs; inputs over `10,000` characters trigger a non-blocking length warning while preserving UTF-16 offsets for Unicode and emoji.
 
 ---
 
-## Verified Test Summary (`npm run test:run`)
+## Verified Automated Tests & E2E Summary
 
-- **`src/engine/__tests__/evidence.test.ts`**: **21 tests passed** (UTF-16 offset validation, bounds, Unicode/emoji).
-- **`src/engine/__tests__/benchmark.test.ts`**: **43 tests passed** (`C01–C18` benchmark cases, conflicts, exclusions, scoring).
-- **`src/engine/__tests__/integration.test.ts`**: **7 tests passed** (Unicode/emoji offsets, `>10,000`-char warning, sign-off invalidation, `user_added` note preservation, N/A guardrails, `applyClearSession`, static security scan).
-- **Total:** **3 test files passed, 71 tests passed**.
+- **Vitest (`npm run test:run`):** **3 test files passed, 71 tests passed**
+  - `src/engine/__tests__/evidence.test.ts`: **21 passed**
+  - `src/engine/__tests__/benchmark.test.ts`: **43 passed** (`C01–C18`)
+  - `src/engine/__tests__/integration.test.ts`: **7 passed**
+- **Full Prototype Playwright E2E (`http://localhost:5173/`, `2026-12-29T16:36:03.598Z`, `docs/QA_TEST_REPORT.md`):** **11 / 11 flows passed**, `0` console errors, `0` page errors, `0` external network requests, `375x812` mobile `noHorizontalOverflow: true`.
 - *Pending:* Held-out peer-authored evaluation cases (`H01–H06`) and primary user survey are pending / not yet completed.
 
 ---
 
-## Explanation of Changes from Round 1 Plan
+## Changes from the Round 1 Plan
 
-- **One-Click Preset Examples:** Added 3 worked examples (defaulting to Example 2) so judges and users can explore the workspace immediately without typing.
-- **Zero-API Local Privacy:** Kept all external AI APIs (including Adaption Labs) out of the runtime so client briefs never leave the browser.
-- **Tooling & Team Alignment:** Added **Oxlint** alongside strict TypeScript and Vitest, and aligned all UI/doc identifiers to **Team ComX**.
-- **Scoped Deeper Intelligence to Round 3:** Deferred deeper comparable budget conflicts and full requirement revision lifecycle tracking to Round 3.
+- **One-Click Preset Examples & Kanban Board Layout:** Added 3 worked examples (defaulting to Example 2) and a 3-column Kanban board for instant judge and user onboarding without typing.
+- **Zero-API Local Privacy:** Excluded all external AI APIs (including Adaption Labs) to honor strict zero-API, zero-upload local privacy.
+- **Tooling & Team Alignment:** Added **Oxlint** alongside strict TypeScript and Vitest, and aligned all UI, repo, and documentation identifiers to **Team ComX**.
+- **Scoped Deeper Intelligence to Round 3:** Deferred deeper comparable budget conflict resolution and full requirement revision lifecycle tracking to Round 3.
 
 ---
 
