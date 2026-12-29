@@ -798,3 +798,33 @@ describe('N/A guardrails', () => {
     expect(rescored.criticalBlockerCount).toBe(0)
   })
 })
+
+describe('QA regression checks', () => {
+  it('detects Stripe checkout and e-commerce features under core_features', () => {
+    const prompt =
+      'I need a simple e-commerce website with Stripe checkout, 5 pages, launching next month for $3,000. We will provide all product photos.'
+    const result = analyzeRequest(prompt)
+
+    const stripeItem = result.items.find(
+      (item) =>
+        item.decisionCategory === 'core_features' &&
+        item.status === 'confirmed' &&
+        item.evidence.some((q) => /stripe checkout/i.test(q.quote)),
+    )
+    expect(stripeItem).toBeDefined()
+
+    const coreDecision = result.decisions.find((d) => d.category === 'core_features')
+    expect(coreDecision?.resolved).toBe(true)
+    expect(coreDecision?.isCriticalBlocker).toBe(false)
+    expectEvidenceInvariant(result)
+  })
+
+  it('keeps project_objective non-blocking even when unresolved', () => {
+    const result = analyzeRequest('Need a website for $3,000 next month.')
+    const objectiveDecision = result.decisions.find(
+      (d) => d.category === 'project_objective',
+    )
+    expect(objectiveDecision?.resolved).toBe(false)
+    expect(objectiveDecision?.isCriticalBlocker).toBe(false)
+  })
+})

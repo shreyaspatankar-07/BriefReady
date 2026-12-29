@@ -87,6 +87,10 @@ export function ExplainScoreModal({
     const applicable = decision?.applicable ?? true
     const resolved = decision?.resolved ?? false
     const hasConflict = decision?.hasConflict ?? false
+    const isCriticalBlocker =
+      def.blockerPolicy === 'non_blocker'
+        ? false
+        : (decision?.isCriticalBlocker ?? false)
     const weight = decision?.weight ?? def.weight
     const earned = applicable && resolved ? weight : 0
     const statusLabel = !applicable ? 'N/A' : resolved ? 'Resolved' : 'Unresolved'
@@ -95,6 +99,7 @@ export function ExplainScoreModal({
       applicable,
       resolved,
       hasConflict,
+      isCriticalBlocker,
       weight,
       earned,
       statusLabel,
@@ -390,12 +395,12 @@ export function ExplainScoreModal({
                         {row.applicable ? (
                           <span
                             className={
-                              row.resolved
-                                ? 'font-medium text-slate-700'
-                                : 'font-semibold text-red-700'
+                              row.isCriticalBlocker
+                                ? 'font-semibold text-red-700'
+                                : 'font-medium text-slate-700'
                             }
                           >
-                            {row.resolved ? 'No' : 'Yes'}
+                            {row.isCriticalBlocker ? 'Yes' : 'No'}
                           </span>
                         ) : (
                           <span className="text-slate-500">Not scored</span>

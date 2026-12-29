@@ -8,6 +8,7 @@ interface OutputsPanelProps {
   confirmedChecklist: string[]
   unresolvedChecklist: string[]
   clientQuestions: string[]
+  hasAnalyzedText?: boolean
   onEditBriefField: (field: keyof BriefDocument, value: string) => void
   onResetBriefField: (field: keyof BriefDocument) => void
 }
@@ -76,6 +77,7 @@ export function OutputsPanel({
   confirmedChecklist,
   unresolvedChecklist,
   clientQuestions,
+  hasAnalyzedText = true,
   onEditBriefField,
   onResetBriefField,
 }: OutputsPanelProps) {
@@ -171,7 +173,7 @@ export function OutputsPanel({
             Plain-text deliverables generated locally from confirmed facts only.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
           <button
             type="button"
             onClick={() => void handleCopy(briefText, 'brief')}
@@ -327,8 +329,16 @@ export function OutputsPanel({
       {activeTab === 'questions' && (
         <div role="tabpanel" id={panelId('questions')} aria-labelledby={tabId('questions')} className="mt-4">
           {clientQuestions.length === 0 ? (
-            <p className="rounded-md border border-emerald-200 bg-emerald-50/50 p-3 text-sm text-emerald-900">
-              All decisions are resolved — there are no client questions to send.
+            <p
+              className={`rounded-md border p-3 text-sm ${
+                hasAnalyzedText
+                  ? 'border-emerald-200 bg-emerald-50/50 text-emerald-900'
+                  : 'border-slate-200 bg-slate-50 text-slate-700'
+              }`}
+            >
+              {hasAnalyzedText
+                ? 'All decisions are resolved — there are no client questions to send.'
+                : 'Run a review first to generate client questions.'}
             </p>
           ) : (
             <ol className="list-decimal space-y-2 pl-5 text-sm text-slate-800">

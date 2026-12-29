@@ -5,6 +5,8 @@ import type { ProjectType } from '../types/review'
 interface RubricPanelProps {
   activeProjectType: ProjectType
   detectedProjectType: ProjectType
+  expanded?: boolean
+  onToggleExpanded?: () => void
 }
 
 function ChevronIcon({ expanded }: { expanded: boolean }) {
@@ -46,8 +48,12 @@ function InfoIcon() {
 export function RubricPanel({
   activeProjectType,
   detectedProjectType,
+  expanded: controlledExpanded,
+  onToggleExpanded,
 }: RubricPanelProps) {
-  const [expanded, setExpanded] = useState(false)
+  const [internalExpanded, setInternalExpanded] = useState(false)
+  const expanded = controlledExpanded ?? internalExpanded
+  const handleToggle = onToggleExpanded ?? (() => setInternalExpanded((prev) => !prev))
   const panelId = useId()
   const rubric = PROJECT_TYPE_RUBRICS[activeProjectType]
   const detectedRubric = PROJECT_TYPE_RUBRICS[detectedProjectType]
@@ -64,7 +70,7 @@ export function RubricPanel({
           type="button"
           aria-expanded={expanded}
           aria-controls={panelId}
-          onClick={() => setExpanded((prev) => !prev)}
+          onClick={handleToggle}
           className="inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-800 hover:bg-slate-50 active:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
         >
           <ChevronIcon expanded={expanded} />

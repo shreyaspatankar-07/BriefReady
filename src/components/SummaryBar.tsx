@@ -83,7 +83,10 @@ export function SummaryBar({
   onOpenExplainScore,
 }: SummaryBarProps) {
   const isBlocked = readinessStatus === 'blocked'
-  const bandLabel = getScoreBandLabel(readinessScore)
+  const bandLabel =
+    readinessScore === null
+      ? 'Run a review to calculate'
+      : getScoreBandLabel(readinessScore)
   const scoreText = readinessScore === null ? 'N/A' : `${readinessScore}%`
   const fillPercent =
     readinessScore === null ? 0 : Math.min(100, Math.max(0, readinessScore))
@@ -134,7 +137,7 @@ export function SummaryBar({
               {scoreText}
             </span>
             <span className="text-xs font-medium text-slate-600">
-              {bandLabel}
+              {readinessScore === null ? 'Run a review to calculate' : bandLabel}
             </span>
           </div>
           <div
@@ -179,7 +182,7 @@ export function SummaryBar({
           }`}
         >
           <p className="text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
-            Critical Blockers
+            Blocking Categories
           </p>
           <div className="mt-1 flex items-baseline gap-1.5">
             <span

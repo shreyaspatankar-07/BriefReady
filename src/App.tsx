@@ -44,6 +44,7 @@ export default function App() {
 
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false)
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false)
+  const [rubricExpanded, setRubricExpanded] = useState(false)
 
   const boardRef = useRef<HTMLDivElement | null>(null)
   const sourceRef = useRef<HTMLDivElement | null>(null)
@@ -74,8 +75,14 @@ export default function App() {
   const handleScrollToSection = (
     section: 'board' | 'source' | 'outputs' | 'rubric',
   ): void => {
+    if (section === 'board') {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      return
+    }
+    if (section === 'rubric') {
+      setRubricExpanded(true)
+    }
     const map = {
-      board: boardRef.current,
       source: sourceRef.current,
       outputs: outputsRef.current,
       rubric: rubricRef.current,
@@ -170,6 +177,7 @@ export default function App() {
 
             <div ref={boardRef}>
               <ClassificationPanel
+                key={result.originalText}
                 items={result.items}
                 onUpdateItem={handleUpdateItem}
                 onMarkResolved={handleMarkResolved}
@@ -186,6 +194,7 @@ export default function App() {
                   confirmedChecklist={result.confirmedChecklist}
                   unresolvedChecklist={result.unresolvedChecklist}
                   clientQuestions={result.clientQuestions}
+                  hasAnalyzedText={result.originalText.trim().length > 0}
                   onEditBriefField={handleEditBriefField}
                   onResetBriefField={handleResetBriefField}
                 />
@@ -195,6 +204,8 @@ export default function App() {
                 <RubricPanel
                   activeProjectType={result.activeProjectType}
                   detectedProjectType={result.detectedProjectType}
+                  expanded={rubricExpanded}
+                  onToggleExpanded={() => setRubricExpanded((prev) => !prev)}
                 />
               </div>
             </div>

@@ -438,7 +438,7 @@ function extractVagueQualifiers(originalText: string, used: OccupiedRange[]): Dr
 }
 
 /** Step 4 — confirmed core features (longest phrases first). */
-const CORE_FEATURE_SOURCE = String.raw`\b(?:contact\s+form|admin\s+panel|stripe\s+payments|offline\s+mode|payments|shipping|login|chatbot|blog)\b`
+const CORE_FEATURE_SOURCE = String.raw`\b(?:contact\s+form|admin\s+panel|stripe\s+checkout|stripe\s+payments|offline\s+mode|product\s+catalog|shopping\s+cart|order\s+management|checkout|stripe|paypal|cart|payments|payment|shipping|inventory|tax|login|chatbot|blog)\b`
 
 function extractCoreFeatures(originalText: string, used: OccupiedRange[]): DraftReviewItem[] {
   const items: DraftReviewItem[] = []

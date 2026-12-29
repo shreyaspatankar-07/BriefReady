@@ -85,6 +85,7 @@ const CATEGORY_LABEL = new Map<ItemCategoryId, string>(
 )
 
 function categoryLabel(category: ItemCategoryId): string {
+  if (category === 'design_direction') return 'Design Direction'
   return CATEGORY_LABEL.get(category) ?? category
 }
 
@@ -372,7 +373,7 @@ export function ClassificationPanel({
             }`}
           >
             Blockers Only (
-            {activeItems.filter((item) => item.isCriticalBlocker).length})
+            {activeItems.filter((item) => item.isCriticalBlocker).length} items)
           </button>
 
           <label htmlFor={`${formId}-cat-filter`} className="sr-only">
