@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
+import { buildMailtoHref, formatMarkdownBrief } from '../lib/exportBrief'
 import type { BriefDocument } from '../types/review'
 
 interface OutputsPanelProps {
@@ -9,8 +10,13 @@ interface OutputsPanelProps {
   unresolvedChecklist: string[]
   clientQuestions: string[]
   hasAnalyzedText?: boolean
+  projectTitle?: string
+  projectTypeLabel?: string
+  readinessScore?: number | null
+  gateLabel?: string
   onEditBriefField: (field: keyof BriefDocument, value: string) => void
   onResetBriefField: (field: keyof BriefDocument) => void
+  onApplyQuestionReply?: (question: string, reply: string) => void
 }
 
 type TabId = 'brief' | 'checklists' | 'questions'
@@ -78,11 +84,17 @@ export function OutputsPanel({
   unresolvedChecklist,
   clientQuestions,
   hasAnalyzedText = true,
+  projectTitle = 'BriefReady Summary',
+  projectTypeLabel = 'Project',
+  readinessScore = null,
+  gateLabel = 'Not evaluated',
   onEditBriefField,
   onResetBriefField,
+  onApplyQuestionReply,
 }: OutputsPanelProps) {
   const [activeTab, setActiveTab] = useState<TabId>('brief')
   const [copied, setCopied] = useState<CopyTarget | null>(null)
+  const [questionDrafts, setQuestionDrafts] = useState<Record<string, string>>({})
   const [fallback, setFallback] = useState<{ target: CopyTarget; text: string } | null>(null)
   const baseId = useId()
   const copyTimer = useRef<number | null>(null)
@@ -194,6 +206,44 @@ export function OutputsPanel({
             className={`rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-800 hover:bg-slate-50 ${FOCUS_RING}`}
           >
             Copy Questions
+          </button>
+          <a
+            href={buildMailtoHref(projectTypeLabel, clientQuestions)}
+            className={`no-print rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-800 hover:bg-slate-50 ${FOCUS_RING}`}
+          >
+            Send via Email
+          </a>
+          <button
+            type="button"
+            onClick={() => {
+              const md = formatMarkdownBrief({
+                projectTitle,
+                projectTypeLabel,
+                readinessScore,
+                gateLabel,
+                briefText,
+                confirmedChecklist,
+                unresolvedChecklist,
+                clientQuestions,
+              })
+              const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' })
+              const url = URL.createObjectURL(blob)
+              const link = document.createElement('a')
+              link.href = url
+              link.download = 'briefready-summary.md'
+              link.click()
+              URL.revokeObjectURL(url)
+            }}
+            className={`no-print rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-800 hover:bg-slate-50 ${FOCUS_RING}`}
+          >
+            Download .md
+          </button>
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className={`no-print rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-800 hover:bg-slate-50 ${FOCUS_RING}`}
+          >
+            Print / Save PDF
           </button>
         </div>
       </div>
@@ -341,10 +391,52 @@ export function OutputsPanel({
                 : 'Run a review first to generate client questions.'}
             </p>
           ) : (
-            <ol className="list-decimal space-y-2 pl-5 text-sm text-slate-800">
-              {clientQuestions.map((question, index) => (
-                <li key={`question-${index}-${question}`} className="break-words">{question}</li>
-              ))}
+            <ol className="list-decimal space-y-3 pl-5 text-sm text-slate-800">
+              {clientQuestions.map((question, index) => {
+                const draft = questionDrafts[question] ?? ''
+                const trimmed = draft.trim()
+                return (
+                  <li key={`question-${index}-${question}`} className="break-words">
+                    <p>{question}</p>
+                    {onApplyQuestionReply && (
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault()
+                          if (!trimmed) return
+                          onApplyQuestionReply(question, trimmed)
+                          setQuestionDrafts((prev) => {
+                            const next = { ...prev }
+                            delete next[question]
+                            return next
+                          })
+                        }}
+                        className="no-print mt-1.5 flex flex-wrap items-center gap-2"
+                      >
+                        <input
+                          type="text"
+                          value={draft}
+                          onChange={(e) =>
+                            setQuestionDrafts((prev) => ({
+                              ...prev,
+                              [question]: e.target.value,
+                            }))
+                          }
+                          placeholder="Paste client's reply..."
+                          aria-label={`Reply for question ${index + 1}`}
+                          className="min-w-[14rem] flex-1 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+                        />
+                        <button
+                          type="submit"
+                          disabled={trimmed.length === 0}
+                          className="rounded-md bg-[#5030e5] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#4325cc] disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          Apply
+                        </button>
+                      </form>
+                    )}
+                  </li>
+                )
+              })}
             </ol>
           )}
         </div>

@@ -7,6 +7,7 @@ interface HighlightSpan {
   endIndex: number
   kind: HighlightKind
   isActive: boolean
+  itemId?: string
 }
 
 interface SourcePanelProps {
@@ -19,6 +20,7 @@ interface SourcePanelProps {
   activeQuoteRange: EvidenceQuote | null
   onChangeDraft: (next: string) => void
   onChangeViewMode: (mode: 'edit' | 'highlight') => void
+  onSelectHighlight?: (itemId: string) => void
 }
 
 const FOCUS_RING =
@@ -91,6 +93,7 @@ function buildHighlightSpans(
         endIndex: q.endIndex,
         kind,
         isActive: isSameAsActive(q),
+        itemId: item.id,
       })
     }
   }
@@ -121,6 +124,7 @@ export function SourcePanel({
   activeQuoteRange,
   onChangeDraft,
   onChangeViewMode,
+  onSelectHighlight,
 }: SourcePanelProps) {
   const spans = buildHighlightSpans(
     originalText,
@@ -236,7 +240,16 @@ export function SourcePanel({
                 ) : (
                   <mark
                     key={seg.key}
+                    onClick={
+                      seg.span.itemId && onSelectHighlight
+                        ? () => onSelectHighlight(seg.span!.itemId!)
+                        : undefined
+                    }
                     className={`${HIGHLIGHT_CLASS[seg.span.kind]} ${
+                      seg.span.itemId && onSelectHighlight
+                        ? 'cursor-pointer hover:brightness-95'
+                        : ''
+                    } ${
                       seg.span.isActive
                         ? 'ring-2 ring-indigo-600 ring-offset-1'
                         : ''

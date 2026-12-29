@@ -1,13 +1,17 @@
 import { WORKED_EXAMPLES } from '../data/examples'
+import type { SignOffSnapshot } from '../lib/exportBrief'
 
 export interface SidebarProps {
   isCollapsed: boolean
   isMobileOpen: boolean
   activeSampleLabel: string | null
   activeProjectTitle: string
+  signOffSnapshots?: SignOffSnapshot[]
+  activeSnapshotId?: string | null
   onToggleCollapse: () => void
   onCloseMobile: () => void
   onSelectExample: (exampleId: string) => void
+  onSelectSnapshot?: (snapshotId: string) => void
   onScrollToSection: (section: 'board' | 'source' | 'outputs' | 'rubric') => void
   onOpenExplainScore: () => void
   onClearSession: () => void
@@ -109,9 +113,12 @@ export function Sidebar({
   isMobileOpen,
   activeSampleLabel,
   activeProjectTitle,
+  signOffSnapshots = [],
+  activeSnapshotId = null,
   onToggleCollapse,
   onCloseMobile,
   onSelectExample,
+  onSelectSnapshot,
   onScrollToSection,
   onOpenExplainScore,
   onClearSession,
@@ -244,6 +251,36 @@ export function Sidebar({
                         }`}
                       />
                       <span className="truncate">{example.title}</span>
+                    </button>
+                  </li>
+                )
+              })}
+              {signOffSnapshots.map((snapshot) => {
+                const isActive = activeSnapshotId === snapshot.id
+                return (
+                  <li key={snapshot.id}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onSelectSnapshot?.(snapshot.id)
+                        onCloseMobile()
+                      }}
+                      title={snapshot.stamp}
+                      className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-medium transition ${
+                        isActive
+                          ? 'bg-[#1e293b] font-semibold text-white'
+                          : 'text-emerald-300 hover:bg-[#1e293b]/70 hover:text-white'
+                      }`}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={`h-2 w-2 shrink-0 rounded-full ${
+                          isActive ? 'bg-emerald-400' : 'bg-emerald-600'
+                        }`}
+                      />
+                      <span className="truncate">
+                        {snapshot.projectTitle} ({snapshot.readinessScore === null ? 'N/A' : `${snapshot.readinessScore}%`})
+                      </span>
                     </button>
                   </li>
                 )

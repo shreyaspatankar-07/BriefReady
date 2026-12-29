@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ConflictBanner } from './components/ConflictBanner'
 import { ClassificationPanel } from './components/ClassificationPanel'
 import { ExplainScoreModal } from './components/ExplainScoreModal'
@@ -10,7 +10,15 @@ import { SourcePanel } from './components/SourcePanel'
 import { SummaryBar } from './components/SummaryBar'
 import { WORKED_EXAMPLES } from './data/examples'
 import { useBriefReadyState } from './hooks/useBriefReadyState'
+import {
+  computeScoreDelta,
+  formatSignOffStamp,
+  type ScoreDelta,
+  type SignOffSnapshot,
+} from './lib/exportBrief'
 import type { EvidenceQuote } from './types/review'
+
+const SNAPSHOT_STORAGE_KEY = 'briefready.snapshots.v1'
 
 export default function App() {
   const {
@@ -45,6 +53,48 @@ export default function App() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false)
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false)
   const [rubricExpanded, setRubricExpanded] = useState(false)
+  const [highlightedItemId, setHighlightedItemId] = useState<string | null>(null)
+  const [scoreDeltaToast, setScoreDeltaToast] = useState<ScoreDelta | null>(null)
+  const [isSignOffModalOpen, setIsSignOffModalOpen] = useState(false)
+  const [reviewerNameDraft, setReviewerNameDraft] = useState('')
+  const [signOffSnapshots, setSignOffSnapshots] = useState<SignOffSnapshot[]>(() => {
+    try {
+      const raw = window.localStorage.getItem(SNAPSHOT_STORAGE_KEY)
+      return raw ? (JSON.parse(raw) as SignOffSnapshot[]) : []
+    } catch {
+      return []
+    }
+  })
+  const [activeSnapshotId, setActiveSnapshotId] = useState<string | null>(null)
+
+  const prevScoreRef = useRef<number | null>(result.readinessScore)
+  const prevTextRef = useRef<string>(result.originalText)
+
+  useEffect(() => {
+    if (prevTextRef.current === result.originalText) {
+      const delta = computeScoreDelta(prevScoreRef.current, result.readinessScore)
+      if (delta) {
+        setScoreDeltaToast(delta)
+        const timer = window.setTimeout(() => setScoreDeltaToast(null), 2500)
+        prevScoreRef.current = result.readinessScore
+        return () => window.clearTimeout(timer)
+      }
+    }
+    prevTextRef.current = result.originalText
+    prevScoreRef.current = result.readinessScore
+  }, [result.originalText, result.readinessScore])
+
+  useEffect(() => {
+    if (!persistEnabled) return
+    try {
+      window.localStorage.setItem(
+        SNAPSHOT_STORAGE_KEY,
+        JSON.stringify(signOffSnapshots),
+      )
+    } catch {
+      // Ignore storage errors
+    }
+  }, [persistEnabled, signOffSnapshots])
 
   const boardRef = useRef<HTMLDivElement | null>(null)
   const sourceRef = useRef<HTMLDivElement | null>(null)
@@ -77,6 +127,8 @@ export default function App() {
   ): void => {
     if (section === 'board') {
       window.scrollTo({ top: 0, behavior: 'smooth' })
+      document.documentElement.scrollTo({ top: 0, behavior: 'smooth' })
+      document.body.scrollTo({ top: 0, behavior: 'smooth' })
       return
     }
     if (section === 'rubric') {
@@ -90,6 +142,90 @@ export default function App() {
     map[section]?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
+  const handleSelectHighlight = (itemId: string): void => {
+    setHighlightedItemId(itemId)
+    const el = document.querySelector(`[data-item-id="${CSS.escape(itemId)}"]`)
+    el?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    window.setTimeout(() => {
+      setHighlightedItemId((current) => (current === itemId ? null : current))
+    }, 1500)
+  }
+
+  const handleApplyQuestionReply = (question: string, reply: string): void => {
+    const qLower = question.toLowerCase()
+    const target = result.items.find(
+      (item) =>
+        item.lifecycle !== 'superseded' &&
+        (item.status === 'missing' || item.status === 'unclear') &&
+        (qLower.includes(item.decisionCategory.replace(/_/g, ' ')) ||
+          qLower.includes(item.label.toLowerCase())),
+    ) ?? result.items.find(
+      (item) =>
+        item.lifecycle !== 'superseded' &&
+        (item.status === 'missing' || item.status === 'unclear'),
+    )
+    if (target) {
+      handleUpdateItem(target.id, {
+        status: 'confirmed',
+        isCriticalBlocker: false,
+        provenance: 'user_confirmed',
+        userEdited: true,
+        label: `${target.label} — Client reply: "${reply}"`,
+      })
+      return
+    }
+    handleAddUserNote({
+      decisionCategory: 'scope_pages',
+      label: `Client reply: "${reply}" (re: ${question})`,
+      status: 'confirmed',
+      isCriticalBlocker: false,
+    })
+  }
+
+  const handleRequestSignOff = (): void => {
+    if (result.humanSignedOff) {
+      handleToggleSignOff()
+      return
+    }
+    setIsSignOffModalOpen(true)
+  }
+
+  const handleConfirmSignOff = (): void => {
+    const stamp = formatSignOffStamp(
+      reviewerNameDraft,
+      result.readinessScore,
+      result.criticalBlockerCount,
+    )
+    const snapshot: SignOffSnapshot = {
+      id: `snap-${Date.now()}`,
+      projectTitle: activeProjectTitle,
+      reviewerName: reviewerNameDraft.trim() || 'Reviewer',
+      readinessScore: result.readinessScore,
+      blockerCount: result.criticalBlockerCount,
+      timestamp: new Date().toISOString(),
+      stamp,
+      originalText: result.originalText,
+    }
+    setSignOffSnapshots((prev) => [snapshot, ...prev])
+    setActiveSnapshotId(snapshot.id)
+    setReviewerNameDraft('')
+    setIsSignOffModalOpen(false)
+    if (!result.humanSignedOff) {
+      handleToggleSignOff()
+    }
+  }
+
+  const handleClearAllSession = (): void => {
+    setSignOffSnapshots([])
+    setActiveSnapshotId(null)
+    try {
+      window.localStorage.removeItem(SNAPSHOT_STORAGE_KEY)
+    } catch {
+      // Ignore
+    }
+    handleClearSession()
+  }
+
   return (
     <div className="min-h-screen bg-[#dce2ec] p-0 sm:p-4 lg:p-5">
       <div className="br-workspace-shadow mx-auto flex min-h-[calc(100vh-2.5rem)] max-w-[1600px] overflow-x-clip bg-[#eef2f7] sm:rounded-[24px]">
@@ -98,12 +234,24 @@ export default function App() {
           isMobileOpen={isMobileSidebarOpen}
           activeSampleLabel={activeSampleLabel}
           activeProjectTitle={activeProjectTitle}
+          signOffSnapshots={signOffSnapshots}
+          activeSnapshotId={activeSnapshotId}
           onToggleCollapse={() => setIsSidebarCollapsed((prev) => !prev)}
           onCloseMobile={() => setIsMobileSidebarOpen(false)}
-          onSelectExample={handleSelectExample}
+          onSelectExample={(id) => {
+            setActiveSnapshotId(null)
+            handleSelectExample(id)
+          }}
+          onSelectSnapshot={(id) => {
+            const snap = signOffSnapshots.find((s) => s.id === id)
+            if (!snap) return
+            setActiveSnapshotId(snap.id)
+            handleChangeDraft(snap.originalText)
+            handleRunReview()
+          }}
           onScrollToSection={handleScrollToSection}
           onOpenExplainScore={openExplainScore}
-          onClearSession={handleClearSession}
+          onClearSession={handleClearAllSession}
         />
 
         <div className="flex min-w-0 flex-1 flex-col">
@@ -150,7 +298,7 @@ export default function App() {
               criticalBlockerCount={result.criticalBlockerCount}
               criticalBlockerCategories={result.criticalBlockerCategories}
               humanSignedOff={result.humanSignedOff}
-              onToggleSignOff={handleToggleSignOff}
+              onToggleSignOff={handleRequestSignOff}
               onOpenExplainScore={openExplainScore}
             />
 
@@ -165,6 +313,7 @@ export default function App() {
                 activeQuoteRange={activeQuoteRange}
                 onChangeDraft={handleChangeDraft}
                 onChangeViewMode={setSourceViewMode}
+              onSelectHighlight={handleSelectHighlight}
               />
             </div>
 
@@ -183,6 +332,7 @@ export default function App() {
                 onMarkResolved={handleMarkResolved}
                 onAddUserNote={handleAddUserNote}
                 onJumpToQuote={handleJump}
+                highlightedItemId={highlightedItemId}
               />
             </div>
 
@@ -195,8 +345,13 @@ export default function App() {
                   unresolvedChecklist={result.unresolvedChecklist}
                   clientQuestions={result.clientQuestions}
                   hasAnalyzedText={result.originalText.trim().length > 0}
+                  projectTitle={activeProjectTitle}
+                  projectTypeLabel={result.activeProjectType}
+                  readinessScore={result.readinessScore}
+                  gateLabel={result.readinessLabel}
                   onEditBriefField={handleEditBriefField}
                   onResetBriefField={handleResetBriefField}
+                  onApplyQuestionReply={handleApplyQuestionReply}
                 />
               </div>
 
@@ -256,6 +411,79 @@ export default function App() {
         decisions={result.decisions}
         onSetApplicable={handleSetApplicable}
       />
+
+      {scoreDeltaToast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className={`no-print fixed right-5 bottom-5 z-40 rounded-xl border px-4 py-2.5 text-xs font-semibold shadow-lg ${
+            scoreDeltaToast.delta > 0
+              ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
+              : 'border-amber-300 bg-amber-50 text-amber-900'
+          }`}
+        >
+          Readiness Score: {scoreDeltaToast.from}% &rarr; {scoreDeltaToast.to}% (
+          {scoreDeltaToast.delta > 0
+            ? `+${scoreDeltaToast.delta}%`
+            : `${scoreDeltaToast.delta}%`}
+          )
+        </div>
+      )}
+
+      {isSignOffModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="signoff-modal-title"
+          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+        >
+          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 shadow-xl">
+            <h2
+              id="signoff-modal-title"
+              className="text-base font-bold text-slate-950"
+            >
+              Confirm Human Sign-off
+            </h2>
+            <p className="mt-1 text-xs text-slate-600">
+              Record a timestamped snapshot of this review ({result.readinessScore === null ? 'N/A' : `${result.readinessScore}%`} — {result.criticalBlockerCount}{' '}
+              {result.criticalBlockerCount === 1 ? 'blocker' : 'blockers'} remaining).
+            </p>
+            <label
+              htmlFor="reviewer-name-input"
+              className="mt-3 block text-xs font-medium text-slate-700"
+            >
+              Reviewer name (optional)
+            </label>
+            <input
+              id="reviewer-name-input"
+              type="text"
+              value={reviewerNameDraft}
+              onChange={(e) => setReviewerNameDraft(e.target.value)}
+              placeholder="e.g. Alex"
+              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5030e5]"
+            />
+            <div className="mt-4 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsSignOffModalOpen(false)
+                  setReviewerNameDraft('')
+                }}
+                className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmSignOff}
+                className="rounded-lg bg-[#5030e5] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#4325cc]"
+              >
+                Save Sign-off Snapshot
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

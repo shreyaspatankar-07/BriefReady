@@ -35,6 +35,7 @@ interface ClassificationPanelProps {
     isCriticalBlocker: boolean
   }) => void
   onJumpToQuote: (quote: EvidenceQuote) => void
+  highlightedItemId?: string | null
 }
 
 const GLYPHS = {
@@ -94,11 +95,13 @@ function ItemCard({
   onUpdateItem,
   onMarkResolved,
   onJumpToQuote,
+  isHighlighted = false,
 }: {
   item: ReviewItem
   onUpdateItem: ClassificationPanelProps['onUpdateItem']
   onMarkResolved: ClassificationPanelProps['onMarkResolved']
   onJumpToQuote: ClassificationPanelProps['onJumpToQuote']
+  isHighlighted?: boolean
 }) {
   const [editing, setEditing] = useState(false)
   const [draftLabel, setDraftLabel] = useState(item.label)
@@ -118,9 +121,10 @@ function ItemCard({
 
   return (
     <article
+      data-item-id={item.id}
       className={`br-card br-card-lift rounded-xl p-3.5 ${
         showBlockerLift ? 'br-card-blocker' : ''
-      }`}
+      } ${isHighlighted ? 'ring-2 ring-[#5030e5] shadow-md transition' : ''}`}
     >
       <div className="flex flex-wrap items-center justify-between gap-1.5">
         <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
@@ -298,6 +302,7 @@ export function ClassificationPanel({
   onMarkResolved,
   onAddUserNote,
   onJumpToQuote,
+  highlightedItemId = null,
 }: ClassificationPanelProps) {
   const [filterMode, setFilterMode] = useState<'all' | 'blockers'>('all')
   const [categoryFilter, setCategoryFilter] = useState<string>('all')
@@ -372,8 +377,10 @@ export function ClassificationPanel({
                 : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
             }`}
           >
-            Blockers Only (
-            {activeItems.filter((item) => item.isCriticalBlocker).length} items)
+            {(() => {
+              const blockerCount = activeItems.filter((item) => item.isCriticalBlocker).length
+              return `Blockers Only (${blockerCount} ${blockerCount === 1 ? 'item' : 'items'})`
+            })()}
           </button>
 
           <label htmlFor={`${formId}-cat-filter`} className="sr-only">
@@ -619,6 +626,7 @@ export function ClassificationPanel({
                 {exclusionItems.map((item) => (
                   <ItemCard
                     key={item.id}
+                    isHighlighted={highlightedItemId === item.id}
                     item={item}
                     onUpdateItem={onUpdateItem}
                     onMarkResolved={onMarkResolved}

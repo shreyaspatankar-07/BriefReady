@@ -107,11 +107,11 @@ export function RubricPanel({
               project. These are questions to ask, not requirements already
               agreed with the client.
             </p>
-            <ul className="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="mt-2 flex flex-wrap gap-1.5">
               {rubric.prompts.map((prompt) => (
                 <li
                   key={prompt}
-                  className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-sm text-slate-800"
+                  className="break-words rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-sm text-slate-800"
                 >
                   {prompt}
                 </li>
