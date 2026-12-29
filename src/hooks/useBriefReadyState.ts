@@ -88,6 +88,13 @@ export function useBriefReadyState(): BriefReadyStateController {
   // With the default `persistEnabled: false` nothing is ever written.
   useEffect(() => {
     if (!state.persistEnabled) return
+    if (
+      state.draftText === '' &&
+      state.result.originalText === '' &&
+      Object.keys(state.briefOverrides).length === 0
+    ) {
+      return
+    }
     saveDraft({
       draftText: state.draftText,
       result: state.result,

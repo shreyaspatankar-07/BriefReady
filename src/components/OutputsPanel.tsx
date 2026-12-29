@@ -54,7 +54,7 @@ function formatChecklistText(confirmed: string[], unresolved: string[]): string 
   const confirmedLines = confirmed.length > 0 ? confirmed.map((entry) => `- ${entry}`) : ['(none)']
   const unresolvedLines = unresolved.length > 0 ? unresolved.map((entry) => `- ${entry}`) : ['(none)']
   return [
-    'CONFIRMED DELIVERABLES',
+    'CONFIRMED DELIVERABLES & AGREED FACTS',
     ...confirmedLines,
     '',
     'UNRESOLVED DECISIONS',
@@ -295,7 +295,7 @@ export function OutputsPanel({
         >
           <div className="rounded-md border border-emerald-200 bg-emerald-50/50 p-3">
             <h3 className="text-sm font-semibold text-emerald-900">
-              Confirmed Deliverables <span className="font-normal text-emerald-800">({confirmedChecklist.length})</span>
+              Confirmed Deliverables &amp; Agreed Facts <span className="font-normal text-emerald-800">({confirmedChecklist.length})</span>
             </h3>
             {confirmedChecklist.length === 0 ? (
               <p className="mt-2 text-sm text-slate-600">No confirmed deliverables yet.</p>

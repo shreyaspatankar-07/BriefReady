@@ -51,11 +51,19 @@ export function ExplainScoreModal({
     closeButtonRef.current?.focus()
   }, [isOpen])
 
+  const handleClose = () => {
+    setPendingCategory(null)
+    setReasonDrafts({})
+    onClose()
+  }
+
   useEffect(() => {
     if (!isOpen) return
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault()
+        setPendingCategory(null)
+        setReasonDrafts({})
         onClose()
       }
     }
@@ -70,12 +78,6 @@ export function ExplainScoreModal({
     return () => {
       document.body.style.overflow = previousOverflow
     }
-  }, [isOpen])
-
-  useEffect(() => {
-    if (isOpen) return
-    setPendingCategory(null)
-    setReasonDrafts({})
   }, [isOpen])
 
   if (!isOpen) return null
@@ -118,7 +120,7 @@ export function ExplainScoreModal({
   const handleBackdropMouseDown = (
     event: React.MouseEvent<HTMLDivElement>,
   ): void => {
-    if (event.target === event.currentTarget) onClose()
+    if (event.target === event.currentTarget) handleClose()
   }
 
   const confirmNonApplicable = (category: DecisionCategoryId): void => {
@@ -160,7 +162,7 @@ export function ExplainScoreModal({
           <button
             ref={closeButtonRef}
             type="button"
-            onClick={onClose}
+            onClick={handleClose}
             className="shrink-0 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 active:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
           >
             Close
