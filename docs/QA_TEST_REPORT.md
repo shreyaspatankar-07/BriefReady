@@ -167,3 +167,25 @@ All 11 Browser E2E flows (`1. Console & Network` through `11. Accessibility & Re
 - `docs/screenshots/02-example3-conflicts.png`
 - `docs/screenshots/03-explain-score.png`
 - `docs/screenshots/04-mobile-375.png`
+
+---
+
+## 9. Full Prototype E2E Results (`http://localhost:5173/` — Post-UI Upgrade)
+
+- **Tool Used:** Headless Playwright (`chromium-1260`)
+- **Runtime Timestamp:** `2026-12-29T16:36:03.598Z`
+- **Console Errors:** `0` | **Page Errors:** `0` | **External Network Requests:** `0`
+
+| Flow | Status | Observed Result |
+| --- | --- | --- |
+| 1. Landing, Console & Network | `PASS` | HTTP `200`, `45%`, `4 / 9`, `BLOCKED`, `144 chars`, 0 console/page errors, 0 external requests. |
+| 2. Highlight Mode & Quote Jump | `PASS` | `4` `<mark>` spans rendered by default with `oklch` emerald/amber fills and `2px solid` bottom borders; `01-example2-desktop.png` saved. |
+| 3. Example 1 (`Vague`) | `PASS` | `10%`, `1 / 9`, `BLOCKER` badge visible. |
+| 4. Example 2 Blocker Resolution & Sign-Off | `PASS` | All `5` `Mark Resolved` buttons clicked; `Human Sign-off` toggled `aria-checked="true"` and edited item saved. |
+| 5. Example 3 (`Contradictions`) | `PASS` | `10%`, `"login system"` in Explicit Exclusions, `"chatbot"`, `"payments"`; `02-example3-conflicts.png` saved. |
+| 6. User Note + Rubric Switch | `PASS` | `"Client will confirm payment gateway"` persisted verbatim across `website -> ecommerce` switch; `"Recommended clarification"` displayed. |
+| 7. Explain Score Modal & N/A Guardrails | `PASS` | Modal opened, `03-explain-score.png` saved, closed cleanly on `Escape`. |
+| 8. Outputs & Copy | `PASS` | `Copy Brief` triggered manual-copy fallback modal and closed cleanly. |
+| 9. XSS, Unicode, >10k & Empty State | `PASS` | `alertFired: false`, inert-text warning displayed, `Clear Session` resulted in `N/A`. |
+| 10. Opt-In `localStorage` Persistence (`P1-01`) | `PASS` | `[]` → `["briefready_draft_v1", "briefready_persist_opt_in_v1"]` → `["briefready_persist_opt_in_v1"]` (`briefready_draft_v1` stayed absent) → `[]`. |
+| 11. Keyboard & Mobile `375x812` | `PASS` | `scrollWidth: 375 <= innerWidth: 375` (`noHorizontalOverflow: true`); `04-mobile-375.png` saved. |
