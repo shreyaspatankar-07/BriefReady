@@ -189,3 +189,17 @@ All 11 Browser E2E flows (`1. Console & Network` through `11. Accessibility & Re
 | 9. XSS, Unicode, >10k & Empty State | `PASS` | `alertFired: false`, inert-text warning displayed, `Clear Session` resulted in `N/A`. |
 | 10. Opt-In `localStorage` Persistence (`P1-01`) | `PASS` | `[]` → `["briefready_draft_v1", "briefready_persist_opt_in_v1"]` → `["briefready_persist_opt_in_v1"]` (`briefready_draft_v1` stayed absent) → `[]`. |
 | 11. Keyboard & Mobile `375x812` | `PASS` | `scrollWidth: 375 <= innerWidth: 375` (`noHorizontalOverflow: true`); `04-mobile-375.png` saved. |
+
+
+---
+
+## Verification Addendum (Dec 30, 2026)
+
+- **Typecheck (`npm run typecheck`):** exit code `0`.
+- **Lint (`npm run lint`):** `0 warnings and 0 errors` across **37 files** (116 rules, 25ms).
+- **Vitest (`npm run test:run`):** **5 test files, 87/87 tests passing** (`evidence.test.ts`: 21, `exportBrief.test.ts`: 6, `techPlaybook.test.ts`: 7, `benchmark.test.ts`: 46, `integration.test.ts`: 7).
+- **Production Build (`npm run build`):** `267ms` (`dist/index.html`: `0.81 kB`, `dist/assets/index-C4pzWQvP.css`: `37.01 kB`, `dist/assets/index-D8OidWHZ.js`: `365.99 kB`).
+- **Hardening & Feature Sync:**
+  - Added optional OFF-by-default **Developer Roadmap & Stack Blueprint** (`src/data/techPlaybook.ts`, `src/components/TechLogos.tsx`, `src/components/DevBlueprintPanel.tsx`) with 20 self-hosted inline SVG logos, Phase 0 readiness gating, explicit exclusion skipping, and zero external URLs.
+  - Verified parser hardening: parenthesized page-list stop at `)`, negation-first exclusions, manual `Project Type` preservation (ignoring negated keywords), conflicting budgets, exclusion-vs-inclusion conflicts, and relative duration timeline conflicts.
+  - Verified state/UX hardening: whitespace-only `Run Review` alert (`"Paste a client request before running a review"`), blank user-note alert (`"Enter a note before adding"`), immediate stale XSS warning clearing on edit, and `Clear Session` unchecking `Save draft locally`.

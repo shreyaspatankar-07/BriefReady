@@ -39,7 +39,9 @@ npm run build
 - **Interactive `Client Questions`:** Inline reply boxes under each question bound directly to `targetItemId` (`ClientQuestionEntry`), updating the target item to `Confirmed` and recalculating the score live.
 - **`Human Sign-off` Snapshots:** Confirmation modal with optional reviewer name, recording a timestamped snapshot listed under `MY REVIEWS` in `Sidebar.tsx`.
 - **Outputs & Export Toolbar:** Editable brief, confirmed/unresolved checklists, and a wrapping export toolbar (`Copy Brief`, `Copy Checklist`, `Copy Questions` with manual fallback, `Send via Email` `mailto:`, `Download .md`, and `Print / Save PDF` with `@media print` styling).
-- **3 One-Click Examples & Privacy Controls:** Built-in worked examples (`src/data/examples.ts`), in-memory state by default, opt-in unencrypted `localStorage` draft persistence (OFF by default), and `Clear Session`.
+- **3 One-Click Examples & Privacy Controls:** Built-in worked examples (`src/data/examples.ts`), in-memory state by default, opt-in unencrypted `localStorage` draft persistence (OFF by default; `Clear Session` resets state and unchecks the toggle), immediate stale XSS warning clearing on edit, and inline validation alerts for empty `Run Review` (`"Paste a client request before running a review"`) and blank user notes (`"Enter a note before adding"`).
+- **Optional Developer Roadmap & Stack Blueprint (OFF by default):** Pure rule-based TypeScript (`src/data/techPlaybook.ts`) with in-memory toggle state, 20 self-hosted inline SVG logos (`src/components/TechLogos.tsx`), Phase 0 readiness gating, explicit exclusion skipping, 5 playbooks (`website`, `ecommerce`, `mobile`, `branding`, `general`), 3 sub-tabs (`Recommended Stack`, `Build Roadmap`, `Senior Guardrails`), and standalone `Copy Blueprint` with manual fallback—zero leakage into client-facing exports and zero external URLs.
+- **Parser & Conflict Hardening:** Parenthesized page-list extraction stops at `)`, negation-first extraction (`no`, `without`, `don't (add|want|need)`, `skip (any)?`, `no ... needed`) routes to `Explicit Exclusions`, manual `Project Type` is preserved on `Run Review` while negated keywords are ignored in auto-detection, and conflicts cover conflicting budgets, exclusion-vs-inclusion contradictions, and relative durations.
 
 ---
 
@@ -55,8 +57,11 @@ npm run build
 
 ## Verification & QA Summary (Dec 30, 2026)
 
-- **Vitest (`npm run test:run`):** **4 test files passed, 79 tests passed** (`evidence.test.ts`: 21, `exportBrief.test.ts`: 6, `benchmark.test.ts`: 45, `integration.test.ts`: 7).
-- **QA Fixes Verified:** Resolved `BUG-01` (`Project Objective` non-blocking flag in `Explain Score`), `BUG-02` (note form reset on session change), `BUG-03` (e-commerce `Stripe checkout` & feature keywords), `BUG-04` (blocker category vs. item count labeling), `BUG-05` (`Client Questions` empty state), Q1->Q2 question reply `targetItemId` binding, `Outputs` toolbar wrapping for `Print / Save PDF`, and `DEF-01` (`Review Board` sidebar scroll-to-top).
+- **`npm run typecheck` (`tsc --noEmit`):** exit code `0`.
+- **`npm run lint` (`oxlint`):** `0 warnings and 0 errors` across **37 files** (116 rules, 25ms).
+- **`npm run test:run` (`vitest run`):** **5 test files, 87/87 tests passing** (`evidence.test.ts`: 21, `exportBrief.test.ts`: 6, `techPlaybook.test.ts`: 7, `benchmark.test.ts`: 46, `integration.test.ts`: 7).
+- **`npm run build` (`tsc -b && vite build`):** `267ms` (`dist/index.html`: `0.81 kB`, `dist/assets/index-C4pzWQvP.css`: `37.01 kB`, `dist/assets/index-D8OidWHZ.js`: `365.99 kB`).
+- **QA Fixes Verified:** Resolved `BUG-01`–`BUG-05`, Q1->Q2 question reply `targetItemId` binding, `Outputs` toolbar wrapping for `Print / Save PDF`, `DEF-01` (`Review Board` sidebar scroll-to-top), and parser/state hardening (parenthesized page-lists, negation-first exclusions, manual Project Type preservation, budget/exclusion/timeline conflicts, empty-input & blank-note alerts, stale XSS clearing, and `Clear Session` unchecking `Save draft locally`).
 
 ---
 
@@ -73,5 +78,5 @@ npm run build
 ## Three Major Improvements Planned for Round 3
 
 1. **Transparent Score-Deduction Breakdown & N/A Audit Trail:** Show exact point deductions per category and persist a structured N/A justification log.
-2. **Deeper Conflict & Intent Intelligence:** Expand local deterministic rules for subtle deadline, budget, and scope contradictions.
+2. **Deeper Conflict & Intent Intelligence:** Build beyond the baseline conflicting-budget, exclusion-vs-inclusion, and relative-duration checks with generalized multi-currency budget normalization, calendar-date arithmetic, multi-step requirement revision histories, and the pending `H01–H06` held-out suite.
 3. **Refined Provenance Lifecycle & Live Export Sync:** Add inline resolution history per item and live-synced Markdown/PDF export previews.
