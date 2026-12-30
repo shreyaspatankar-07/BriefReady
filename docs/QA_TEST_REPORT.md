@@ -14,7 +14,7 @@
 
 **Verdict:** **READY AFTER TARGETED FIXES**
 
-The deterministic 4-phase engine, TypeScript strictness, Vitest benchmark suite (`C01–C18`, 64/64 tests passing), production Vite build, CSP/security headers, and zero-backend/zero-AI privacy architecture are all solid. However, **two P1 defects** (a `localStorage` rewrite bug on `Clear Session` when persistence is enabled, and an `oxlint` `react(set-state-in-effect)` warning in `ExplainScoreModal.tsx`), **one P1 submission gap** (`README.md` is still the stock Vite template and `docs/ROUND_2_PDF_OUTLINE.md` is missing), and **unverified live Browser E2E** (Chrome DevTools unavailable in this environment) must be addressed/verified before final Round 2 submission.
+The deterministic 4-phase engine, TypeScript strictness, Vitest benchmark suite (`C01–C18`, 87/87 tests passing across 5 test files), production Vite build, CSP/security headers, and zero-backend/zero-AI privacy architecture are all solid. However, **two P1 defects** (a `localStorage` rewrite bug on `Clear Session` when persistence is enabled, and an `oxlint` `react(set-state-in-effect)` warning in `ExplainScoreModal.tsx`), **one P1 submission gap** (`README.md` is still the stock Vite template and `docs/ROUND_2_PDF_OUTLINE.md` is missing), and **unverified live Browser E2E** (Chrome DevTools unavailable in this environment) must be addressed/verified before final Round 2 submission.
 
 ---
 
@@ -40,7 +40,7 @@ The deterministic 4-phase engine, TypeScript strictness, Vitest benchmark suite 
 | `git log -n 5 --oneline` | `0` | `202285a` (UI), `77439b1` (engine + C01–C18), `5abb8fb` (schema/rubrics/examples/evidence), `ce761ff` (AGENTS/Tailwind/CSP), `553ff71` (merge) |
 | `npm run typecheck` | `0` | `tsc --noEmit` — 0 errors |
 | `npm run lint` | `0` | `oxlint` — **0 errors, 1 warning** (`react(set-state-in-effect)` at `src/components/ExplainScoreModal.tsx:77:5`) in 36ms on 28 files |
-| `npm run test:run` | `0` | `vitest run` — **2 test files passed, 64 tests passed** (`evidence.test.ts`: 21, `benchmark.test.ts`: 43) in 671ms |
+| `npm run test:run` | `0` | `vitest run` — **5 test files passed, 87/87 tests passed** (`evidence.test.ts`: 21, `exportBrief.test.ts`: 6, `techPlaybook.test.ts`: 7, `benchmark.test.ts`: 46, `integration.test.ts`: 7) |
 | `npm run build` | `0` | `tsc -b && vite build` — 38 modules transformed in 275ms; `dist/index.html` `0.81 kB`, `dist/assets/index-KU2j-w8v.css` `28.16 kB`, `dist/assets/index-DoI7YIur.js` `315.63 kB` |
 
 ### Config & Header Inspection

@@ -33,10 +33,10 @@ In Round 1, BriefReady was a concept for preventing premature project kickoffs. 
 - UTF-16 `<mark>` quote highlighting with click-to-highlight card linking (`SourcePanel.tsx` -> `ClassificationPanel.tsx`).
 - Weighted 9-category Readiness Score + Critical Blocker Override + `Explain Score` N/A guardrails.
 - Conflict/contradiction & revision detection (`ConflictBanner.tsx`).
-- 4 project-type rubrics (`Website`, `Web App`, `Mobile App`, `E-commerce`) + `General` fallback with sidebar auto-expand & manual switching.
+- 4 project-type rubrics (`Website`, `E-commerce`, `Mobile app`, `Branding`) + `General` fallback with sidebar auto-expand & manual switching.
 - Inline edits, `+ Add User Note / Clarification`, `Mark Resolved`, and live score delta toast.
 - Interactive `Client Questions` inline replies bound by `targetItemId`.
-- Timestamped `Human Sign-off` snapshots listed under `MY REVIEWS`.
+- `Human Sign-off` snapshots listed under `MY REVIEWS` (with the timestamp stored and shown in the item's `title` tooltip).
 - Editable brief, checklists, and wrapping export toolbar (`Copy Brief`, `Copy Checklist`, `Copy Questions`, `Send via Email`, `Download .md`, `Print / Save PDF`).
 - **Optional Developer Roadmap & Stack Blueprint (OFF by default):** Pure rule-based TypeScript (`src/data/techPlaybook.ts`) with in-memory toggle state, 20 self-hosted inline SVG logos (`src/components/TechLogos.tsx`), Phase 0 readiness gating, explicit exclusion skipping, 5 playbooks, 3 sub-tabs, and standalone `Copy Blueprint` with manual fallback (zero leakage into client-facing exports, zero external URLs).
 - **Parser & State Hardening:** Parenthesized page-list stop at `)`, negation-first extraction into `Explicit Exclusions`, manual `Project Type` preservation (ignoring negated keywords), conflicting budgets, exclusion-vs-inclusion conflicts, relative duration conflicts, empty `Run Review` & blank-note inline alerts, immediate stale XSS warning clearing, and `Clear Session` unchecking `Save draft locally`.
@@ -45,7 +45,7 @@ In Round 1, BriefReady was a concept for preventing premature project kickoffs. 
 
 ## Tech & Implementation Details
 
-- **Stack:** React 19, TypeScript (`strict: true`), Vite 8, Tailwind CSS v4 (`@tailwindcss/vite`), Vitest 5, Oxlint.
+- **Stack:** React 19, TypeScript 7 (`strict: true`), Vite 8, Tailwind CSS v4 (`@tailwindcss/vite`), Vitest 5, Oxlint.
 - **Security (`vercel.json`):** Strict CSP (`default-src 'self'`, `script-src 'self'`, `connect-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'`), `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`.
 - **Verification:** `npm run typecheck` (exit `0`), `npm run lint` (`0` warnings, `0` errors across **37 files**, 116 rules, 25ms), `npm run test:run` (**5 test files, 87/87 tests passing**: `evidence.test.ts`: 21, `exportBrief.test.ts`: 6, `techPlaybook.test.ts`: 7, `benchmark.test.ts`: 46, `integration.test.ts`: 7), `npm run build` (`267ms`: `dist/index.html` `0.81 kB`, `dist/assets/index-C4pzWQvP.css` `37.01 kB`, `dist/assets/index-D8OidWHZ.js` `365.99 kB`).
 
@@ -57,7 +57,7 @@ In Round 1, BriefReady was a concept for preventing premature project kickoffs. 
 | --- | --- | --- |
 | UI & Onboarding | Static brief preview | 3-column Kanban UI + 3 one-click worked examples |
 | AI / Privacy | Considered external AI / Adaption Labs | 100% local deterministic TypeScript; zero external APIs |
-| Tooling | Basic lint/test | Oxlint + strict TypeScript + Vitest (79 tests) |
+| Tooling | Basic lint/test | Oxlint + strict TypeScript + Vitest (87/87 tests across 5 test files; 37 linted files) |
 | Team Identity | Mixed naming | Standardized on **Team ComX** |
 | Scope | Full conflict & revision history | Deferred deeper deadline/budget conflicts & full history to Round 3 |
 
