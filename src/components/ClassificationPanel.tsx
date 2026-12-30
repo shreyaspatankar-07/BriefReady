@@ -312,6 +312,7 @@ export function ClassificationPanel({
   const [noteStatus, setNoteStatus] = useState<PrimaryStatus>('unclear')
   const [noteLabel, setNoteLabel] = useState('')
   const [noteBlocker, setNoteBlocker] = useState(false)
+  const [noteError, setNoteError] = useState<string | null>(null)
   const formId = useId()
 
   const activeItems = items.filter((item) => item.lifecycle !== 'superseded')
@@ -339,7 +340,11 @@ export function ClassificationPanel({
   const handleSubmitNote = (event: FormEvent) => {
     event.preventDefault()
     const trimmed = noteLabel.trim()
-    if (trimmed.length === 0) return
+    if (trimmed.length === 0) {
+      setNoteError('Enter a note before adding')
+      return
+    }
+    setNoteError(null)
     onAddUserNote({
       decisionCategory: noteCategory,
       label: trimmed,
@@ -488,10 +493,18 @@ export function ClassificationPanel({
               id={`${formId}-note-text`}
               type="text"
               value={noteLabel}
-              onChange={(e) => setNoteLabel(e.target.value)}
+              onChange={(e) => {
+                setNoteLabel(e.target.value)
+                if (noteError) setNoteError(null)
+              }}
               placeholder="Enter clarification or user-added note..."
               className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm text-slate-900"
             />
+            {noteError && (
+              <p role="alert" className="mt-1 text-xs font-medium text-red-700">
+                {noteError}
+              </p>
+            )}
           </div>
 
           <div className="flex items-center gap-2">

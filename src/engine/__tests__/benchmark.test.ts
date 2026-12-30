@@ -827,4 +827,55 @@ describe('QA regression checks', () => {
     expect(objectiveDecision?.resolved).toBe(false)
     expect(objectiveDecision?.isCriticalBlocker).toBe(false)
   })
+
+  it('handles parenthesized page-lists, negations, budget conflicts, exclusion-vs-inclusion, and relative timeline conflicts', () => {
+    const brief =
+      'Build a 4-page marketing website (Home, About, Services, Pricing, Contact). Launch by May 1, or actually April 10, in 2 weeks. Budget is $5,000 max, though we could spend $12,000. No blog, don\'t add a login system, skip any CMS integration, no photography needed, without e-commerce or payment processing. Include Stripe subscriptions.'
+    const result = analyzeRequest(brief)
+
+    // 1. Parenthesized page-list: 4 vs 5 (not 6)
+    const pageConflict = result.conflicts.find(
+      (c) => c.kind === 'page_count_mismatch',
+    )
+    expect(pageConflict).toBeDefined()
+    expect(pageConflict?.summary).toContain('4')
+    expect(pageConflict?.summary).toContain('5')
+
+    // 2. Negation-first exclusions
+    const exclusions = result.items.filter((i) => i.intent === 'exclusion')
+    const exclusionText = exclusions.map((e) => e.label.toLowerCase()).join(' | ')
+    expect(exclusionText).toContain('blog')
+    expect(exclusionText).toContain('login system')
+    expect(exclusionText).toContain('cms integration')
+    expect(exclusionText).toContain('photography')
+    expect(exclusionText).toContain('e-commerce or payment processing')
+
+    // 3. Project type ignores negated "without e-commerce" (when Stripe isn't also included)
+    const noEcom = analyzeRequest(
+      'Build a 4-page marketing website without e-commerce or payment processing.',
+    )
+    expect(noEcom.detectedProjectType).toBe('website')
+
+    // 4. Conflicting budgets
+    const budgetConflict = result.conflicts.find(
+      (c) => c.decisionCategory === 'constraints_budget',
+    )
+    expect(budgetConflict).toBeDefined()
+    expect(budgetConflict?.summary).toContain('$5,000')
+    expect(budgetConflict?.summary).toContain('$12,000')
+
+    // 5. Exclusion vs Inclusion contradiction
+    const featureConflict = result.conflicts.find(
+      (c) => c.kind === 'inclusion_exclusion',
+    )
+    expect(featureConflict).toBeDefined()
+    expect(featureConflict?.severity).toBe('blocker')
+
+    // 6. Timeline conflict includes relative duration
+    const timelineConflict = result.conflicts.find(
+      (c) => c.kind === 'deadline_conflict',
+    )
+    expect(timelineConflict).toBeDefined()
+    expect(timelineConflict?.summary).toContain('2 weeks')
+  })
 })

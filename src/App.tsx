@@ -55,6 +55,7 @@ export default function App() {
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false)
   const [rubricExpanded, setRubricExpanded] = useState(false)
   const [showDevBlueprint, setShowDevBlueprint] = useState(false)
+  const [emptyReviewError, setEmptyReviewError] = useState<string | null>(null)
   const [highlightedItemId, setHighlightedItemId] = useState<string | null>(null)
   const [scoreDeltaToast, setScoreDeltaToast] = useState<ScoreDelta | null>(null)
   const [isSignOffModalOpen, setIsSignOffModalOpen] = useState(false)
@@ -273,13 +274,30 @@ export default function App() {
             activeProjectType={result.activeProjectType}
             onSelectExample={handleSelectExample}
             onChangeProjectType={handleChangeProjectType}
-            onRunReview={handleRunReview}
+            onRunReview={() => {
+              if (draftText.trim().length === 0) {
+                setEmptyReviewError(
+                  'Paste a client request before running a review',
+                )
+                return
+              }
+              setEmptyReviewError(null)
+              handleRunReview()
+            }}
             onClearSession={handleClearSession}
             onOpenMobileMenu={() => setIsMobileSidebarOpen(true)}
             activeTitle={activeProjectTitle}
           />
 
           <main ref={mainRef} className="flex-1 space-y-5 p-4 sm:p-6">
+            {emptyReviewError && (
+              <p
+                role="alert"
+                className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900"
+              >
+                {emptyReviewError}
+              </p>
+            )}
             {activeSampleLabel === 'Example 2' && (
               <p
                 role="status"
