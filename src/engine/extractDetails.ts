@@ -638,12 +638,13 @@ function extractBudget(originalText: string, used: OccupiedRange[]): DraftReview
 
   const explicitPattern = new RegExp(BUDGET_EXPLICIT_SOURCE, 'gi')
   for (const claimed of claimMatches(originalText, explicitPattern, used)) {
+    const cleanBudget = claimed.text.replace(/[.,;:)]+$/, '')
     items.push(
       createDraftItem({
         decisionCategory: 'constraints_budget',
         status: 'confirmed',
         intent: 'inclusion',
-        label: `Budget: ${claimed.text}`,
+        label: `Budget: ${cleanBudget}`,
         isCriticalBlocker: false,
         evidence: claimed.evidence,
       }),

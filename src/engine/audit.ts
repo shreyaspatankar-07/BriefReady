@@ -182,13 +182,19 @@ function detectPageCountMismatch(
   const chosen = preferred ?? countHits[0]
 
   const nameHits: PageNameHit[] = []
+  const afterCount = originalText.slice(chosen.endIndex)
+  const parenMatch = /\(([^)]+)\)/.exec(afterCount)
+  const searchBase = parenMatch ? parenMatch[1] : originalText
+  const searchOffset = parenMatch
+    ? chosen.endIndex + parenMatch.index + 1
+    : 0
   const namePattern = new RegExp(PAGE_NAME_SOURCE, 'gi')
-  for (const match of originalText.matchAll(namePattern)) {
+  for (const match of searchBase.matchAll(namePattern)) {
     const startIndex = match.index
     if (startIndex === undefined) continue
     nameHits.push({
-      startIndex,
-      endIndex: startIndex + match[0].length,
+      startIndex: searchOffset + startIndex,
+      endIndex: searchOffset + startIndex + match[0].length,
       name: match[0].toLowerCase(),
     })
   }
@@ -283,6 +289,44 @@ function detectInclusionExclusion(
       markConflicting(partner.item, conflictId)
       break
     }
+
+    if (exclusion.lifecycle !== 'active') continue
+    const SEMANTIC_PAIRS: ReadonlyArray<{
+      label: string
+      excludePattern: RegExp
+      includePattern: RegExp
+    }> = [
+      {
+        label: 'e-commerce / payment processing',
+        excludePattern: /\b(?:e-?commerce|payment\s+processing|payments?)\b/i,
+        includePattern: /\b(?:stripe|paypal|checkout|payment)\b/i,
+      },
+    ]
+    for (const pair of SEMANTIC_PAIRS) {
+      if (!itemMentions(exclusion, pair.excludePattern)) continue
+      const partner = inclusions.find(
+        (candidate) =>
+          candidate.item.lifecycle === 'active' &&
+          candidate.quotes.length > 0 &&
+          itemMentions(candidate.item, pair.includePattern),
+      )
+      if (partner === undefined) continue
+      const exclusionQuote = exclusionQuotes[0]
+      const inclusionQuote = partner.quotes[0]
+      const conflictId = nextConflictId(conflicts)
+      conflicts.push({
+        id: conflictId,
+        kind: 'inclusion_exclusion',
+        severity: 'blocker',
+        summary: `The brief excludes "${exclusionQuote.quote}" but also includes "${inclusionQuote.quote}" (${pair.label}).`,
+        evidence: [inclusionQuote, exclusionQuote],
+        decisionCategory: 'core_features',
+        resolutionQuestion: `The brief says "${exclusionQuote.quote}" but also "${inclusionQuote.quote}". Is ${pair.label} in scope or excluded?`,
+      })
+      markConflicting(exclusion, conflictId)
+      markConflicting(partner.item, conflictId)
+      break
+    }
   }
 }
 
@@ -301,7 +345,12 @@ function detectDeadlineConflict(
   for (const item of items) {
     if (item.decisionCategory !== 'timeline') continue
     for (const quote of validQuotes(originalText, item.evidence)) {
-      if (!EXPLICIT_DATE_PATTERN.test(quote.quote)) continue
+      if (
+        !EXPLICIT_DATE_PATTERN.test(quote.quote) &&
+        !/\b\d+\s+(?:days?|weeks?|months?)\b/i.test(quote.quote)
+      ) {
+        continue
+      }
       const key = quote.quote.toLowerCase()
       if (seen.has(key)) continue
       seen.add(key)
@@ -310,6 +359,7 @@ function detectDeadlineConflict(
   }
   if (dates.length < 2) return
 
+  const quotedList = dates.map((d) => `"${d.quote}"`).join(', ')
   const first = dates[0]
   const second = dates[1]
   const conflictId = nextConflictId(conflicts)
@@ -317,10 +367,49 @@ function detectDeadlineConflict(
     id: conflictId,
     kind: 'deadline_conflict',
     severity: 'warning',
-    summary: `Two different deadlines are stated: "${first.quote}" and "${second.quote}".`,
-    evidence: [first, second],
+    summary: `Conflicting deadlines stated: ${quotedList}.`,
+    evidence: dates,
     decisionCategory: 'timeline',
-    resolutionQuestion: `The brief gives two deadlines — "${first.quote}" and "${second.quote}". Does "${second.quote}" supersede "${first.quote}"?`,
+    resolutionQuestion: `The brief states multiple deadlines (${quotedList}). Does "${second.quote}" supersede "${first.quote}"?`,
+  })
+}
+
+function detectBudgetConflict(
+  originalText: string,
+  items: ReviewItem[],
+  conflicts: ConflictFlag[],
+): void {
+  const amounts: EvidenceQuote[] = []
+  const seen = new Set<string>()
+  for (const item of items) {
+    if (item.decisionCategory !== 'constraints_budget') continue
+    if (item.status !== 'confirmed') continue
+    for (const quote of validQuotes(originalText, item.evidence)) {
+      const normalized = quote.quote.replace(/[.,;:)]+$/, '').toLowerCase()
+      if (!normalized.includes('$') && !/\b(?:usd|eur|gbp)\b/i.test(normalized)) {
+        continue
+      }
+      if (seen.has(normalized)) continue
+      seen.add(normalized)
+      amounts.push(quote)
+    }
+  }
+  if (amounts.length < 2) return
+
+  const first = amounts[0]
+  const second = amounts[1]
+  const between = originalText.slice(first.endIndex, second.startIndex)
+  if (/^\s*(?:-|–|—|to)\s*$/i.test(between)) return
+
+  const conflictId = nextConflictId(conflicts)
+  conflicts.push({
+    id: conflictId,
+    kind: 'revision_detected',
+    severity: 'warning',
+    summary: `Conflicting budgets stated: "${first.quote}" and "${second.quote}".`,
+    evidence: [first, second],
+    decisionCategory: 'constraints_budget',
+    resolutionQuestion: `The brief mentions both "${first.quote}" and "${second.quote}". Which budget ceiling applies?`,
   })
 }
 
@@ -372,6 +461,7 @@ export function auditExtraction(
   detectInclusionExclusion(originalText, auditedItems, conflicts)
   detectDeadlineConflict(originalText, auditedItems, conflicts)
   detectRevision(originalText, auditedItems, conflicts)
+  detectBudgetConflict(originalText, auditedItems, conflicts)
 
   return { items: auditedItems, conflicts }
 }

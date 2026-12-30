@@ -118,30 +118,46 @@ export function applyChangeDraft(state: BriefReadyState, next: string): BriefRea
       (example) => exampleLabel(example) === label && example.text === next,
     )
 
+  const nextResult =
+    state.result.warnings.length > 0 && !/<[a-z][\s\S]*>/i.test(next)
+      ? { ...state.result, warnings: [] }
+      : state.result
+
   return {
     ...state,
     draftText: next,
+    result: nextResult,
     activeSampleLabel: stillMatchesSample ? label : null,
   }
 }
 
 /** Runs the analysis on the current draft text, clearing per-run overrides. */
 export function applyRunReview(state: BriefReadyState): BriefReadyState {
+  if (state.draftText.trim().length === 0) return state
+  const manualProjectType =
+    state.result.activeProjectType !== state.result.detectedProjectType
+      ? state.result.activeProjectType
+      : null
+  const analyzed = analyzeRequest(state.draftText)
+  const result =
+    manualProjectType !== null
+      ? { ...analyzed, activeProjectType: manualProjectType }
+      : analyzed
+
   return {
     ...state,
-    result: analyzeRequest(state.draftText),
+    result,
     briefOverrides: {},
     activeQuoteRange: null,
     applicableError: null,
     signOffClearedNotice: false,
     activeSampleLabel: null,
-    sourceViewMode: state.draftText.trim().length > 0 ? 'highlight' : 'edit',
+    sourceViewMode: 'highlight',
   }
 }
 
 /**
- * Clears the active workspace back to an empty review. `persistEnabled` is
- * left untouched; the caller removes any saved draft with `clearSavedDraft()`.
+ * Clears the active workspace back to an empty review.
  */
 export function applyClearSession(state: BriefReadyState): BriefReadyState {
   return {
@@ -154,5 +170,6 @@ export function applyClearSession(state: BriefReadyState): BriefReadyState {
     signOffClearedNotice: false,
     activeSampleLabel: null,
     sourceViewMode: 'edit',
+    persistEnabled: false,
   }
 }

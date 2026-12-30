@@ -128,18 +128,24 @@ const WEBSITE_PATTERN = buildKeywordPattern([
 
 /** Picks the project type by fixed priority; `general` when nothing matches. */
 export function detectProjectType(text: string): ProjectType {
-  if (ECOMMERCE_PATTERN.test(text)) return 'ecommerce'
-  if (MOBILE_PATTERN.test(text)) return 'mobile'
-  if (BRANDING_PATTERN.test(text)) return 'branding'
-  if (WEBSITE_PATTERN.test(text)) return 'website'
+  let cleaned = text
+  for (const source of NEGATION_SOURCES) {
+    cleaned = cleaned.replace(new RegExp(source, 'gi'), ' ')
+  }
+  if (ECOMMERCE_PATTERN.test(cleaned)) return 'ecommerce'
+  if (MOBILE_PATTERN.test(cleaned)) return 'mobile'
+  if (BRANDING_PATTERN.test(cleaned)) return 'branding'
+  if (WEBSITE_PATTERN.test(cleaned)) return 'website'
   return 'general'
 }
 
 /** Exclusion statements. Capture group 1 is the excluded feature phrase. */
 const NEGATION_SOURCES: readonly string[] = [
   String.raw`\bwe do not need (?:any|an|a)?\s*([^.,;!?\n]+)`,
-  String.raw`\bdon['’]t need (?:any|an|a)?\s*([^.,;!?\n]+)`,
-  String.raw`\bno\s+([^.,;!?\n]+?)\s+is needed\b`,
+  String.raw`\bdon['’]t (?:add|want|need)\s+(?:any|an|a)?\s*([^.,;!?\n]+)`,
+  String.raw`\bskip\s+(?:any|an|a)?\s*([^.,;!?\n]+)`,
+  String.raw`\bno\s+([^.,;!?\n]+?)\s+(?:is\s+)?needed\b`,
+  String.raw`\bno\s+(blog|login(?:\s+system)?|chatbot|cms(?:\s+integration)?|e-?commerce|payment\s+processing|photography)\b`,
   String.raw`\bwithout\s+([^.,;!?\n]+)`,
   String.raw`\bexclude\s+([^.,;!?\n]+)`,
 ]

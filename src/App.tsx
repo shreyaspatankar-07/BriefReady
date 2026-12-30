@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ConflictBanner } from './components/ConflictBanner'
 import { ClassificationPanel } from './components/ClassificationPanel'
+import { DevBlueprintPanel } from './components/DevBlueprintPanel'
 import { ExplainScoreModal } from './components/ExplainScoreModal'
 import { Header } from './components/Header'
 import { OutputsPanel } from './components/OutputsPanel'
@@ -53,6 +54,7 @@ export default function App() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false)
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false)
   const [rubricExpanded, setRubricExpanded] = useState(false)
+  const [showDevBlueprint, setShowDevBlueprint] = useState(false)
   const [highlightedItemId, setHighlightedItemId] = useState<string | null>(null)
   const [scoreDeltaToast, setScoreDeltaToast] = useState<ScoreDelta | null>(null)
   const [isSignOffModalOpen, setIsSignOffModalOpen] = useState(false)
@@ -101,6 +103,7 @@ export default function App() {
   const sourceRef = useRef<HTMLDivElement | null>(null)
   const outputsRef = useRef<HTMLDivElement | null>(null)
   const rubricRef = useRef<HTMLDivElement | null>(null)
+  const blueprintRef = useRef<HTMLDivElement | null>(null)
 
   const confirmedItemCount = result.items.filter(
     (item) =>
@@ -124,7 +127,7 @@ export default function App() {
   }
 
   const handleScrollToSection = (
-    section: 'board' | 'source' | 'outputs' | 'rubric',
+    section: 'board' | 'source' | 'outputs' | 'rubric' | 'blueprint',
   ): void => {
     if (section === 'board') {
       window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -138,10 +141,14 @@ export default function App() {
     if (section === 'rubric') {
       setRubricExpanded(true)
     }
+    if (section === 'blueprint') {
+      setShowDevBlueprint(true)
+    }
     const map = {
       source: sourceRef.current,
       outputs: outputsRef.current,
       rubric: rubricRef.current,
+      blueprint: blueprintRef.current,
     }
     map[section]?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
@@ -370,6 +377,15 @@ export default function App() {
                   onToggleExpanded={() => setRubricExpanded((prev) => !prev)}
                 />
               </div>
+            </div>
+
+            <div ref={blueprintRef}>
+              <DevBlueprintPanel
+                result={result}
+                title={activeProjectTitle}
+                isOpen={showDevBlueprint}
+                onToggle={() => setShowDevBlueprint((prev) => !prev)}
+              />
             </div>
           </main>
 

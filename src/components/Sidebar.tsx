@@ -12,7 +12,7 @@ export interface SidebarProps {
   onCloseMobile: () => void
   onSelectExample: (exampleId: string) => void
   onSelectSnapshot?: (snapshotId: string) => void
-  onScrollToSection: (section: 'board' | 'source' | 'outputs' | 'rubric') => void
+  onScrollToSection: (section: 'board' | 'source' | 'outputs' | 'rubric' | 'blueprint') => void
   onOpenExplainScore: () => void
   onClearSession: () => void
 }
@@ -205,6 +205,25 @@ export function Sidebar({
           >
             <RubricIcon />
             {!isCollapsed && <span className="truncate">Rubric Checklist</span>}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              onScrollToSection('blueprint')
+              onCloseMobile()
+            }}
+            className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-[#1e293b] hover:text-white"
+          >
+            <span className="flex min-w-0 items-center gap-2.5">
+              <RubricIcon />
+              {!isCollapsed && <span className="truncate">Dev Blueprint</span>}
+            </span>
+            {!isCollapsed && (
+              <span className="shrink-0 rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-medium text-slate-400">
+                Optional
+              </span>
+            )}
           </button>
 
           <button
