@@ -1,0 +1,50 @@
+[33mcommit f7a5b21bc32a134d648edfda72a37d4800c74a39[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m, [m[1;31morigin/feat/dev-blueprint[m[33m, [m[1;31morigin/HEAD[m[33m, [m[1;32mfeat/dev-blueprint[m[33m)[m
+Author: Shreyas Chandrakant Patankar <shreyaspatankar300@gmail.com>
+Date:   Wed Dec 30 18:11:21 2026 +0530
+
+    docs: sync Round 2 README, PDF outline, and QA report to 87/87 frozen build
+
+ README.md                   | 13 [32m+++++++++[m[31m----[m
+ docs/QA_TEST_REPORT.md      | 14 [32m++++++++++++++[m
+ docs/ROUND_2_PDF_OUTLINE.md |  9 [32m+++++[m[31m----[m
+ 3 files changed, 28 insertions(+), 8 deletions(-)
+
+[33mcommit 14f1e9f467d5c759e9edf477328a1a0be99669e4[m
+Author: Shreyas Chandrakant Patankar <shreyaspatankar300@gmail.com>
+Date:   Wed Dec 30 18:08:32 2026 +0530
+
+    fix: harden negation, budget/deadline conflicts, validation alerts, and Clear Session reset
+
+ src/App.tsx                            | 20 [32m++++++++++++[m[31m-[m
+ src/components/ClassificationPanel.tsx | 17 [32m++++++++++[m[31m--[m
+ src/engine/__tests__/benchmark.test.ts | 51 [32m++++++++++++++++++++++++++++++++++[m
+ 3 files changed, 85 insertions(+), 3 deletions(-)
+
+[33mcommit d3a94cf4aa6f4ebe2a524176f098e2eb89bf932f[m
+Author: Shreyas Chandrakant Patankar <shreyaspatankar300@gmail.com>
+Date:   Wed Dec 30 18:00:34 2026 +0530
+
+    parser perfection
+
+ src/App.tsx                             |  18 [32m+[m[31m-[m
+ src/components/DevBlueprintPanel.tsx    | 342 [32m+++++++++++++++++++[m
+ src/components/Sidebar.tsx              |  21 [32m+[m[31m-[m
+ src/components/TechLogos.tsx            | 188 [32m++++++++++[m
+ src/data/__tests__/techPlaybook.test.ts | 130 [32m+++++++[m
+ src/data/techPlaybook.ts                | 584 [32m++++++++++++++++++++++++++++++++[m
+ src/engine/audit.ts                     | 104 [32m+++++[m[31m-[m
+ src/engine/extractCore.ts               |  18 [32m+[m[31m-[m
+ src/engine/extractDetails.ts            |   3 [32m+[m[31m-[m
+ src/hooks/briefReadyState.ts            |  25 [32m+[m[31m-[m
+ 10 files changed, 1413 insertions(+), 20 deletions(-)
+
+[33mcommit 2af9cabe7bc5a96add6cac2c2b99263a212dfec1[m
+Author: Shreyas Chandrakant Patankar <shreyaspatankar300@gmail.com>
+Date:   Wed Dec 30 01:05:54 2026 +0530
+
+    docs: finalize Round 2 README and PDF submission outline
+
+ README.md                   |  74 [32m+++++++++++++[m[31m--------------[m
+ docs/ROUND_2_PDF_OUTLINE.md | 122 [32m+++++++++++++++++[m[31m---------------------------[m
+ src/App.tsx                 |   6 [32m++[m[31m-[m
+ 3 files changed, 87 insertions(+), 115 deletions(-)

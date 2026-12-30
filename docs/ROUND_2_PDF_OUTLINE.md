@@ -5,6 +5,7 @@
 - **Tagline:** *"Don't just generate a project brief. Know whether your project is ready to begin."*
 - **Live Demo:** https://briefready-comx.vercel.app/ (zero sign-in required)
 - **GitHub Repository:** https://github.com/shreyaspatankar-07/BriefReady
+- **Demo Video:** https://drive.google.com/file/d/1lo6DInE74LKUHT9WTjElCXDenzdwV66C/view?usp=sharing (BriefReady_DemoVideo.mp4 — zero sign-in required)
 
 ---
 
@@ -19,10 +20,12 @@ In Round 1, BriefReady was a concept for preventing premature project kickoffs. 
 ## Screenshot Placement Guide (`docs/screenshots/`)
 
 1. `docs/screenshots/01-example2-desktop.png` — Desktop view of Example 2 showing the 3-column Kanban board (`Missing`, `Unclear`, `Confirmed`) and Readiness Score.
-2. `docs/screenshots/02-example3-conflicts.png` — Desktop view of Example 3 showing `ConflictBanner` and contradictory scope/timeline cards.
+2. `docs/screenshots/02-example3-conflicts.png` — Desktop view of Example 3 showing the `Page count mismatch` `ConflictBanner`, excluded `login system`, `Blockers Only (4)` vs `3 Blockers` KPI card, and `Missing`/`Unclear`/`Confirmed` column counts.
 3. `docs/screenshots/03-explain-score.png` — `Explain Score` modal showing the 9-category breakdown, `Blocker?` column, and N/A justification controls.
-4. `docs/screenshots/04-mobile-375.png` — `375px` mobile responsive layout showing wrapped `Outputs` toolbar and readable cards.
+4. `docs/screenshots/04-mobile-375.png` — `375px` mobile responsive layout showing the stacked header, 2x2 KPI strip (`45%`, `4 / 9`, `2 Blockers`, `BLOCKED`), and highlighted `Client Request` box with zero horizontal overflow.
 5. `docs/screenshots/05-dev-blueprint.png` *(Optional)* — Toggled-ON **Developer Roadmap & Stack Blueprint** panel showing Phase 0 readiness gating, local SVG stack logos, and 3 sub-tabs.
+
+*Note: Screenshots `01–04` were captured prior to the optional `Dev Blueprint` sidebar link and `BLOCKING CATEGORIES` label rename.*
 
 ---
 

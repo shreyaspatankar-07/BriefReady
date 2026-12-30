@@ -5,6 +5,7 @@
 - **Team:** Team ComX (Shreyas Chandrakant Patankar)
 - **Live Demo:** https://briefready-comx.vercel.app/ (zero sign-in required)
 - **GitHub Repository:** https://github.com/shreyaspatankar-07/BriefReady
+- **Demo Video:** https://drive.google.com/file/d/1lo6DInE74LKUHT9WTjElCXDenzdwV66C/view?usp=sharing (BriefReady_DemoVideo.mp4 — zero sign-in required)
 
 ---
 
